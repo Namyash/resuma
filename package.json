@@ -1,6 +1,6 @@
 {
   "name": "resuma",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "description": "Rule-based résumé / CV parser for PDF and DOCX: reads text with its layout (columns, right-aligned dates, heading sizes) and returns typed JSON. No AI, no network.",
   "keywords": [
     "resume",
@@ -23,6 +23,10 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
+      "browser": {
+        "types": "./dist/browser.d.ts",
+        "default": "./dist/browser.js"
+      },
       "import": {
         "types": "./dist/index.d.ts",
         "default": "./dist/index.js"
@@ -31,6 +35,10 @@
         "types": "./dist/index.d.cts",
         "default": "./dist/index.cjs"
       }
+    },
+    "./browser": {
+      "types": "./dist/browser.d.ts",
+      "default": "./dist/browser.js"
     },
     "./package.json": "./package.json"
   },
@@ -51,7 +59,8 @@
     "test": "vitest run",
     "bench": "tsx bench/run.ts",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
-    "playground": "tsx watch --clear-screen=false playground/server.ts"
+    "playground": "tsx watch --clear-screen=false playground/server.ts",
+    "build:site": "tsup --config tsup.site.config.ts"
   },
   "dependencies": {
     "pdfjs-dist": "6.5.438"

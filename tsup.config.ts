@@ -14,6 +14,16 @@ export default defineConfig([
     shims: true,
   },
   {
+    // The browser build: the same parser for web pages (files come from the page, PDFs are read in it). pdfjs-dist stays
+    // a dependency for the page's own bundler to include.
+    entry: { browser: "src/browser.ts" },
+    format: ["esm"],
+    dts: true,
+    sourcemap: true,
+    target: "es2022",
+    platform: "browser",
+  },
+  {
     // The command-line tool: ES module only, with the "#!" line so `npx resuma` can run it.
     entry: { cli: "src/cli.ts" },
     format: ["esm"],

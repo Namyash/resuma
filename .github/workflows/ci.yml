@@ -26,6 +26,8 @@ jobs:
       - run: npm run typecheck
       - run: npm test
       - run: npm run build
+      # The demo page must still build: it is the browser build with everything bundled.
+      - run: npm run build:site
       # The packed library must install and load in a project of its own.
       - name: Install the packed library and load it both ways
         run: |
@@ -35,3 +37,4 @@ jobs:
           npm install "$RUNNER_TEMP"/resuma-*.tgz
           node --input-type=module -e "import { parseResumeText, matchResume } from 'resuma'; const r = parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service'); if (!matchResume(r, { skills: ['SQL'] }).score) process.exit(1);"
           node -e "const { parseResumeText } = require('resuma'); if (!parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service').skills.length) process.exit(1);"
+          node --input-type=module -e "import { parseResume, parseResumeText } from 'resuma/browser'; if (typeof parseResume !== 'function' || !parseResumeText('Alex Kim\nSKILLS\nSQL, Excel').skills.length) process.exit(1);"

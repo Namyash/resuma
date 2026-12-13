@@ -3,6 +3,21 @@
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.2.0] - 2026-12-13
+
+### Added
+
+- **Runs in web pages.** `resuma/browser` (picked automatically by bundlers through the package's "browser" export)
+  parses a File, Blob, Uint8Array or ArrayBuffer inside the page, with nothing sent anywhere. The PDF reader loads on
+  the first PDF and runs on the page's thread, so there is no worker file to host.
+- **A demo page** at https://namyash.github.io/resuma/, built from `site/` with `npm run build:site` and published by
+  the "Demo page" workflow: drop a résumé to see what is read from it, compare it with a job ad, and see the JSON.
+
+### Changed
+
+- Word files are unpacked with the decompression built into browsers and Node (`DecompressionStream`) instead of
+  Node's zlib, so one reader serves both; the size limit per file is kept. Nothing changes for Node users.
+
 ## [0.1.2] - 2026-12-13
 
 ### Added

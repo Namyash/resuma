@@ -1,5 +1,5 @@
 import { matchResume, parseJobDescription } from "./match.js";
-import { parseResume } from "./parse.js";
+import { parseResume } from "./parse-node.js";
 
 /**
  * The command-line tool: `resuma <file>` prints the parsed résumé as JSON.

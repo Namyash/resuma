@@ -1,0 +1,140 @@
+:root {
+  --paper: #f5f7fa;
+  --sheet: #ffffff;
+  --ink: #1d2433;
+  --muted: #5b6478;
+  --rule: #dfe3ea;
+  --highlighter: #f7dc4b;
+  --matched: #2e7d5b;
+  --missing: #b4462b;
+  --focus: #3557c9;
+  --serif: "Iowan Old Style", "Palatino Linotype", Cambria, Georgia, serif;
+  --sans: system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --mono: ui-monospace, Consolas, "SF Mono", Menlo, monospace;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--paper); color: var(--ink); font-family: var(--sans); font-size: 100%; line-height: 1.5; }
+body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; }
+a { color: var(--focus); }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+/* The header lines up with the page's content: the same width, with the same inner padding. */
+.top { padding: 1.25rem 0; }
+.top-inner { max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem); display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.wordmark { font-weight: 700; font-size: 1.5rem; letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+.top nav { display: flex; gap: 1.25rem; font-size: 0.95rem; }
+
+main { flex: 1; width: 100%; max-width: 72rem; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 3rem) 3rem; }
+
+/* The question beside the blank sheet on wide screens, so both are seen at once. */
+.hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(2rem, 5vw, 4.5rem); align-items: center; margin: 2.5rem 0 1rem; }
+.hero[hidden] { display: none; }
+.intro { max-width: 36rem; }
+h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(2rem, 4.2vw, 3.1rem); line-height: 1.08; letter-spacing: -0.015em; margin: 0 0 1rem; }
+.lede { font-size: 1.125rem; color: var(--muted); margin: 0; max-width: 40rem; }
+
+/* The drop target: a blank sheet waiting for a résumé. */
+.dropzone {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.35rem;
+  width: min(100%, 30rem); aspect-ratio: 1 / 1.1; max-height: 24rem;
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px;
+  box-shadow: 0 1px 0 #e7eaf0, 0 18px 40px -26px rgba(29, 36, 51, 0.45);
+  cursor: pointer; text-align: center; padding: 2rem; position: relative;
+  transition: transform 140ms ease-out, box-shadow 140ms ease-out;
+}
+.dropzone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.dropzone:focus-within { outline: 3px solid var(--focus); outline-offset: 3px; }
+.dropzone:active { transform: scale(0.99); }
+.dropzone.over { transform: translateY(-3px); box-shadow: 0 1px 0 #e7eaf0, 0 26px 50px -24px rgba(29, 36, 51, 0.55); }
+.drop-title { font-family: var(--serif); font-size: 1.6rem; font-weight: 600; background: linear-gradient(100deg, transparent 1%, var(--highlighter) 3%, var(--highlighter) 97%, transparent 99%); padding: 0 0.35rem; }
+.drop-hint { color: var(--muted); }
+/* Phones and tablets cannot drop files: they are asked to choose one. */
+.for-touch { display: none; }
+@media (hover: none) and (pointer: coarse) {
+  .for-pointer { display: none; }
+  .for-touch { display: inline; }
+}
+.or { color: var(--muted); margin: 1rem 0 0; }
+
+button { font: inherit; }
+button.link { background: none; border: 0; padding: 0; color: var(--focus); text-decoration: underline; cursor: pointer; }
+.status { min-height: 1.5rem; color: var(--muted); margin: 1rem 0; }
+.status.error { color: var(--missing); }
+
+/* Results: the résumé read back on the left, what to do with it on the right. */
+.results { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+.results[hidden] { display: none; }
+
+.sheet {
+  background: var(--sheet); border: 1px solid var(--rule); border-radius: 3px; padding: clamp(1.25rem, 3vw, 2.75rem);
+  box-shadow: 0 1px 0 #e7eaf0, 0 18px 40px -28px rgba(29, 36, 51, 0.4); font-family: var(--serif);
+}
+.sheet .person { font-size: 1.9rem; font-weight: 700; letter-spacing: 0.02em; margin: 0; }
+.sheet .headline { color: var(--muted); font-size: 1.1rem; margin: 0.15rem 0 0; }
+.sheet .contact { display: flex; flex-wrap: wrap; gap: 0.35rem 1.25rem; margin: 0.75rem 0 0; font-size: 0.98rem; }
+.sheet h2 { font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; margin: 1.75rem 0 0.6rem; padding-bottom: 0.3rem; border-bottom: 1.5px solid var(--ink); font-family: var(--sans); }
+.sheet .entry { margin: 0 0 1rem; }
+.sheet .entry-head { font-size: 1.08rem; }
+.sheet .entry-sub { color: var(--muted); font-size: 0.98rem; }
+.sheet ul.points { margin: 0.35rem 0 0; padding-left: 1.1rem; color: var(--muted); font-size: 0.95rem; }
+.sheet .skills { display: flex; flex-wrap: wrap; gap: 0.4rem 0.6rem; }
+.sheet .group { color: var(--muted); font-size: 0.9rem; margin: 0.6rem 0 0.25rem; }
+.sheet .empty { color: var(--missing); font-family: var(--sans); font-size: 0.95rem; font-style: italic; }
+.sheet .summary { margin: 0.25rem 0 0; }
+
+/* A value that was read: marked with the highlighter, once, as the results arrive. */
+mark {
+  color: inherit; padding: 0 0.2em; margin: 0 -0.05em; border-radius: 0.2em 0.45em 0.25em 0.5em;
+  background: linear-gradient(100deg, rgba(247, 220, 75, 0) 0.5%, var(--highlighter) 2.5%, var(--highlighter) 97%, rgba(247, 220, 75, 0.35) 99.5%);
+  background-repeat: no-repeat; background-size: 100% 100%;
+  animation: sweep 420ms ease-out both;
+}
+@keyframes sweep { from { background-size: 0% 100%; } to { background-size: 100% 100%; } }
+
+.side { display: flex; flex-direction: column; gap: 1.25rem; position: sticky; top: 1rem; }
+.panel { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1.1rem 1.25rem; }
+.panel h2, .panel summary { font-size: 1.05rem; font-weight: 650; margin: 0 0 0.6rem; }
+.panel summary { cursor: pointer; margin: 0; }
+.dev[open] summary { margin-bottom: 0.6rem; }
+.note { color: var(--muted); font-size: 0.92rem; margin: 0 0 0.6rem; }
+
+.checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+.checks li { padding-left: 1.5rem; position: relative; font-size: 0.95rem; }
+.checks li::before { position: absolute; left: 0; top: 0; font-weight: 700; }
+.checks li.good::before { content: "✓"; color: var(--matched); }
+.checks li.warn::before { content: "!"; color: var(--missing); left: 0.3rem; }
+
+textarea { width: 100%; font: inherit; font-size: 0.92rem; border: 1px solid var(--rule); border-radius: 4px; padding: 0.6rem; resize: vertical; background: #fbfcfd; color: var(--ink); }
+.row { display: flex; align-items: center; gap: 1rem; margin-top: 0.6rem; }
+button#score, .again {
+  background: var(--ink); color: #fff; border: 0; border-radius: 4px; padding: 0.55rem 1.1rem; cursor: pointer;
+  transition: transform 100ms ease-out;
+}
+button#score:active, .again:active { transform: scale(0.97); }
+.again { align-self: flex-start; background: transparent; color: var(--ink); border: 1px solid var(--ink); }
+
+.score { display: flex; align-items: baseline; gap: 0.5rem; margin-top: 1rem; }
+.score-number { font-family: var(--serif); font-size: 2.6rem; font-weight: 700; line-height: 1; }
+.score-label { color: var(--muted); }
+.terms { margin: 0.5rem 0 0; font-size: 0.92rem; }
+.terms .label { font-weight: 600; }
+.tag { display: inline-block; border-radius: 3px; padding: 0 0.35rem; margin: 0.15rem 0.25rem 0 0; font-size: 0.88rem; }
+.tag.hit { background: #e3f1ea; color: var(--matched); }
+.tag.miss { background: #f6e5e0; color: var(--missing); }
+
+pre { font-family: var(--mono); font-size: 0.8rem; background: var(--ink); color: #e6eaf2; border-radius: 4px; padding: 0.7rem 0.8rem; overflow: auto; margin: 0.5rem 0 0; }
+pre.json { max-height: 22rem; }
+
+.foot { border-top: 1px solid var(--rule); padding: 1.25rem clamp(1rem, 4vw, 3rem); color: var(--muted); font-size: 0.9rem; }
+.foot p { max-width: 66rem; margin: 0 auto; }
+
+@media (max-width: 52rem) {
+  .hero { grid-template-columns: 1fr; margin-top: 1.5rem; }
+  .results { grid-template-columns: 1fr; }
+  .side { position: static; }
+}
+@media (prefers-reduced-motion: reduce) {
+  mark { animation: none; }
+  .dropzone, button#score, .again { transition: none; }
+}

@@ -7,7 +7,8 @@
  * const resume = await parseResume("cv.pdf");
  * console.log(resume.name, resume.experience[0]?.title, resume.totalExperienceYears);
  */
-export { parseResume, parseResumeText, type ResumeInput } from "./parse.js";
+export { parseResume, type ResumeInput } from "./parse-node.js";
+export { parseResumeText } from "./parse.js";
 export { matchResume, parseJobDescription, type JobDescription, type JobInput, type MatchOptions, type MatchPart, type MatchResult } from "./match.js";
 export type {
   Certification,

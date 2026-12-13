@@ -6,6 +6,9 @@
 
 ![A résumé's name, job title, company, dates and skills, each highlighted and joined by a line to the same value in resuma's JSON output](https://raw.githubusercontent.com/Namyash/resuma/main/docs/brand/social-preview.png)
 
+**Try it in your browser: [namyash.github.io/resuma](https://namyash.github.io/resuma/).** Drop a résumé and see what
+is read from it. It runs inside the page; nothing is uploaded.
+
 A résumé / CV parser for JavaScript and TypeScript. Give it a PDF, a Word file (.docx) or plain text, and it returns
 typed, structured data: name, contact details, links, summary, skills with their group labels, work experience with
 dates and durations, total years of experience, education, projects, certifications and languages.
@@ -54,6 +57,23 @@ Text you already have (from a form, an e-mail, another system) can be parsed wit
 import { parseResumeText } from "resuma";
 const resume = parseResumeText(text); // synchronous
 ```
+
+### In a browser
+
+The same parser runs in web pages: files are read in the page and nothing is sent anywhere. Bundlers (Vite, webpack,
+esbuild…) pick the browser build automatically; it can also be imported as `resuma/browser`.
+
+```ts
+import { parseResume } from "resuma/browser";
+
+input.addEventListener("change", async () => {
+  const resume = await parseResume(input.files[0]); // a File or Blob, a Uint8Array or an ArrayBuffer
+  console.log(resume.name, resume.experience[0]?.title);
+});
+```
+
+The PDF reader (pdfjs-dist) is loaded on the first PDF only and runs on the page's own thread, so there is no worker file
+to host. The [demo page](https://namyash.github.io/resuma/) is built this way from [`site/`](site/).
 
 ### Match a résumé to a job
 

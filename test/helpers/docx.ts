@@ -1,4 +1,4 @@
-import { crc32 } from "node:zlib";
+import { crc32, deflateRawSync } from "node:zlib";
 
 /**
  * Builds small synthetic Word (.docx) files for the tests: a ZIP of the few XML parts a reader needs, written without
@@ -29,29 +29,33 @@ function paragraphXml(paragraph: DocxParagraph): string {
 /** A table row of single-paragraph cells. */
 export const tableRow = (cells: string[]): string => `<w:tbl><w:tr>${cells.map((cell) => `<w:tc>${paragraphXml({ text: cell })}</w:tc>`).join("")}</w:tr></w:tbl>`;
 
-/** A stored (uncompressed) ZIP archive of the given files. */
-function zip(files: Record<string, string>): Uint8Array {
+/** A ZIP archive of the given files, stored as they are or compressed the way Word saves them (`compressed`). */
+export function makeZip(files: Record<string, string>, compressed = false): Uint8Array {
   const locals: Buffer[] = [];
   const centrals: Buffer[] = [];
   let offset = 0;
   for (const [name, content] of Object.entries(files)) {
     const nameBytes = Buffer.from(name, "utf8");
-    const data = Buffer.from(content, "utf8");
-    const checksum = crc32(data);
+    const raw = Buffer.from(content, "utf8");
+    const checksum = crc32(raw);
+    const data = compressed ? deflateRawSync(raw) : raw;
+    const method = compressed ? 8 : 0;
     const local = Buffer.alloc(30);
     local.writeUInt32LE(0x04034b50, 0);
     local.writeUInt16LE(20, 4);
+    local.writeUInt16LE(method, 8);
     local.writeUInt32LE(checksum, 14);
     local.writeUInt32LE(data.length, 18);
-    local.writeUInt32LE(data.length, 22);
+    local.writeUInt32LE(raw.length, 22);
     local.writeUInt16LE(nameBytes.length, 26);
     const central = Buffer.alloc(46);
     central.writeUInt32LE(0x02014b50, 0);
     central.writeUInt16LE(20, 4);
     central.writeUInt16LE(20, 6);
+    central.writeUInt16LE(method, 10);
     central.writeUInt32LE(checksum, 16);
     central.writeUInt32LE(data.length, 20);
-    central.writeUInt32LE(data.length, 24);
+    central.writeUInt32LE(raw.length, 24);
     central.writeUInt16LE(nameBytes.length, 28);
     central.writeUInt32LE(offset, 42);
     locals.push(local, nameBytes, data);
@@ -72,7 +76,7 @@ const NAMESPACES =
   'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"';
 
 /** A .docx file with the given body (paragraphs, or raw XML for tables), optional header lines and external links. */
-export function makeDocx(body: (DocxParagraph | string)[], options: { header?: string[]; links?: string[] } = {}): Uint8Array {
+export function makeDocx(body: (DocxParagraph | string)[], options: { header?: string[]; links?: string[]; compressed?: boolean } = {}): Uint8Array {
   const bodyXml = body.map((item) => (typeof item === "string" ? item : paragraphXml(item))).join("");
   const styles = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:styles ${NAMESPACES}><w:docDefaults><w:rPrDefault><w:rPr><w:sz w:val="22"/></w:rPr></w:rPrDefault></w:docDefaults><w:style w:type="paragraph" w:styleId="Heading1"><w:name w:val="heading 1"/><w:rPr><w:b/><w:sz w:val="28"/></w:rPr></w:style></w:styles>`;
   const relations = `<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${(options.links ?? [])
@@ -85,5 +89,5 @@ export function makeDocx(body: (DocxParagraph | string)[], options: { header?: s
     "word/_rels/document.xml.rels": relations,
   };
   if (options.header) files["word/header1.xml"] = `<?xml version="1.0" encoding="UTF-8"?><w:hdr ${NAMESPACES}>${options.header.map((text) => paragraphXml({ text })).join("")}</w:hdr>`;
-  return zip(files);
+  return makeZip(files, options.compressed);
 }

@@ -1,5 +1,3 @@
-import { createRequire } from "node:module";
-import path from "node:path";
 import { lineFromParts, normalizeText, withColumnRight, type Line, type LinePart, type ReadDocument } from "./line.js";
 
 /**
@@ -31,15 +29,17 @@ const COLUMN_SEARCH_TO = 0.85;
 /** Words in a font's name that mean its letters are bold. */
 const BOLD_FONT_NAME = /bold|black|heavy|semibold|demibold|extrabold|[-,]bd\b/i;
 
-type Pdfjs = typeof import("pdfjs-dist/legacy/build/pdf.mjs");
-let pdfjs: Promise<Pdfjs> | null = null;
-/** The PDF reader is loaded on the first PDF only, so importing this library stays cheap. */
-const loadPdfjs = () => (pdfjs ??= import("pdfjs-dist/legacy/build/pdf.mjs"));
+export type Pdfjs = typeof import("pdfjs-dist/legacy/build/pdf.mjs");
 
-/** The reader's own folder: its character maps and standard fonts are read from there (the paths must end with "/"). */
-function pdfjsFolder(): string {
-  const require = createRequire(import.meta.url);
-  return path.dirname(require.resolve("pdfjs-dist/package.json")).replaceAll("\\", "/");
+/**
+ * How the PDF reader is loaded on one platform: Node finds its files on disk, a browser gets them from its bundler. The
+ * rest of reading a PDF is the same everywhere.
+ */
+export interface PdfEngine {
+  /** The reader, loaded on the first PDF only so importing this library stays cheap. */
+  load(): Promise<Pdfjs>;
+  /** Where the reader's character maps and standard fonts are (paths or URLs ending with "/"), on platforms that have them. */
+  assets(): { cMapUrl?: string; standardFontDataUrl?: string };
 }
 
 /** One piece of text as the PDF places it: `x`, `y` (its baseline) from the page's bottom-left corner, in points. */
@@ -216,9 +216,9 @@ export interface PdfReadOptions {
  * A page in two columns gives the text across both first (usually the name and contact details), then the left column,
  * then the right one.
  */
-export async function readPdf(data: Uint8Array, options: PdfReadOptions): Promise<ReadDocument> {
-  const reader = await loadPdfjs();
-  const folder = pdfjsFolder();
+export async function readPdf(data: Uint8Array, options: PdfReadOptions, engine: PdfEngine): Promise<ReadDocument> {
+  const reader = await engine.load();
+  const { cMapUrl, standardFontDataUrl } = engine.assets();
   const task = reader.getDocument({
     // A copy: the reader may take over the buffer it is given, and the caller's bytes must stay usable.
     data: new Uint8Array(data),
@@ -227,9 +227,9 @@ export async function readPdf(data: Uint8Array, options: PdfReadOptions): Promis
     disableFontFace: true,
     fontExtraProperties: true,
     isOffscreenCanvasSupported: false,
-    cMapUrl: `${folder}/cmaps/`,
+    cMapUrl,
     cMapPacked: true,
-    standardFontDataUrl: `${folder}/standard_fonts/`,
+    standardFontDataUrl,
   });
   // Stopping the task makes every read still waiting fail, which ends this function with an error.
   let timedOut = false;

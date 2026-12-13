@@ -1,4 +1,3 @@
-import { readFile } from "node:fs/promises";
 import { certificationsOf } from "./extract/certifications.js";
 import { contactOf, type Contact } from "./extract/contact.js";
 import { yearsCovered } from "./extract/dates.js";
@@ -11,7 +10,7 @@ import { skillsOf } from "./extract/skills.js";
 import { comparable, joinWrapped, wordCount } from "./extract/text.js";
 import { readDocx } from "./read/docx.js";
 import type { Line, ReadDocument } from "./read/line.js";
-import { readPdf } from "./read/pdf.js";
+import { readPdf, type PdfEngine } from "./read/pdf.js";
 import { readText } from "./read/text.js";
 import type { FieldConfidence, ParseOptions, ResumeResult, SectionKind, SourceFormat } from "./types.js";
 
@@ -30,11 +29,10 @@ const TOP_LINES_WITHOUT_HEADINGS = 15;
 /** A line of the top with at least this many words is a summary paragraph rather than a name or contact line. */
 const SUMMARY_MIN_WORDS = 12;
 
-export type ResumeInput = string | Uint8Array | ArrayBuffer;
-
 /** The file type from its first bytes (and, for plain text, from it being readable text). */
 function formatOf(bytes: Uint8Array): { format: SourceFormat | null; warning: string | null } {
-  const head = Buffer.from(bytes.subarray(0, 1024)).toString("latin1");
+  // Byte by byte, so binary signatures ("PK", "ÐÏ") read the same on every platform.
+  const head = String.fromCharCode(...bytes.subarray(0, 1024));
   if (head.includes("%PDF-")) return { format: "pdf", warning: null };
   if (head.startsWith("PK\u0003\u0004")) return { format: "docx", warning: null };
   if (head.startsWith("ÐÏ\u0011à")) return { format: null, warning: "Old Word .doc files are not supported: save the file as .docx or PDF." };
@@ -182,8 +180,8 @@ function resultOf(document: ReadDocument, format: SourceFormat | null, options: 
 }
 
 /** Reads the input into lines with the reader for its format. */
-async function documentOf(bytes: Uint8Array, format: SourceFormat, options: ParseOptions): Promise<ReadDocument> {
-  if (format === "pdf") return readPdf(bytes, { maxPages: options.maxPages ?? DEFAULT_MAX_PAGES, timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS });
+async function documentOf(bytes: Uint8Array, format: SourceFormat, options: ParseOptions, engine: PdfEngine): Promise<ReadDocument> {
+  if (format === "pdf") return readPdf(bytes, { maxPages: options.maxPages ?? DEFAULT_MAX_PAGES, timeoutMs: options.timeoutMs ?? DEFAULT_TIMEOUT_MS }, engine);
   if (format === "docx") return readDocx(bytes);
   return readText(new TextDecoder("utf-8").decode(bytes));
 }
@@ -193,20 +191,24 @@ const finish = (result: ResumeResult, started: number): ResumeResult => {
   return result;
 };
 
+/** A file's bytes given as a Uint8Array (a Node Buffer is one) or an ArrayBuffer; anything else is refused. */
+export function bytesOfData(input: unknown): Uint8Array {
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  if (input instanceof Uint8Array) return input;
+  throw new TypeError("Expected the file's bytes: a Uint8Array, a Buffer or an ArrayBuffer.");
+}
+
 /**
- * Parses a résumé. `input` is a file path, or the file's bytes (a Buffer, Uint8Array or ArrayBuffer) of a PDF, DOCX or
- * plain-text file. Never rejects: a file that cannot be read gives an empty result with the reason in
- * `diagnostics.warnings`.
+ * Parses a résumé whose bytes `readInput` gives, reading PDFs with `engine` (Node's or a browser's). Never rejects: a
+ * file that cannot be read gives an empty result with the reason in `diagnostics.warnings`. Each platform's
+ * `parseResume` is this with its own engine and its own kinds of input.
  */
-export async function parseResume(input: ResumeInput, options: ParseOptions = {}): Promise<ResumeResult> {
+export async function parseResumeWith(engine: PdfEngine, readInput: () => Promise<Uint8Array>, options: ParseOptions = {}): Promise<ResumeResult> {
   const started = performance.now();
   const warnings: string[] = [];
   let bytes: Uint8Array;
   try {
-    if (typeof input === "string") bytes = new Uint8Array(await readFile(input));
-    else if (input instanceof ArrayBuffer) bytes = new Uint8Array(input);
-    else if (input instanceof Uint8Array) bytes = input;
-    else throw new TypeError("Expected a file path, a Buffer, a Uint8Array or an ArrayBuffer.");
+    bytes = await readInput();
   } catch (error) {
     return finish(emptyResult(null, [`Could not read the input: ${error instanceof Error ? error.message : String(error)}`]), started);
   }
@@ -214,7 +216,7 @@ export async function parseResume(input: ResumeInput, options: ParseOptions = {}
   if (!detected.format) return finish(emptyResult(null, [detected.warning ?? "Unknown file type."]), started);
   let document: ReadDocument;
   try {
-    document = await documentOf(bytes, detected.format, options);
+    document = await documentOf(bytes, detected.format, options, engine);
   } catch (error) {
     return finish(emptyResult(detected.format, [`Could not read the ${detected.format.toUpperCase()} file: ${error instanceof Error ? error.message : String(error)}`]), started);
   }

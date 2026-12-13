@@ -273,11 +273,11 @@ function linkTargetsOf(relationsXml: string | undefined): string[] {
 }
 
 /** The DOCX file's lines and the addresses it links to. Throws when the file is not a readable DOCX. */
-export function readDocx(data: Uint8Array): ReadDocument {
+export async function readDocx(data: Uint8Array): Promise<ReadDocument> {
   const names = zipFileNames(data);
   if (!names.includes(DOCUMENT)) throw new Error("Not a Word document: the archive has no word/document.xml.");
   const headers = names.filter((name) => /^word\/header\d*\.xml$/.test(name)).sort();
-  const texts = readZipTexts(data, [DOCUMENT, STYLES, RELATIONS, ...headers], MAX_PART_BYTES);
+  const texts = await readZipTexts(data, [DOCUMENT, STYLES, RELATIONS, ...headers], MAX_PART_BYTES);
   const { styles, defaultSize } = stylesOf(texts.get(STYLES));
   const headerLines: Line[] = [];
   const seen = new Set<string>();

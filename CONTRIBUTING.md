@@ -60,8 +60,10 @@ Put the numbers before and after your change in the pull request. Only the total
 | `src/read/` | Turns a PDF, DOCX or text file into lines with their layout (size, bold, position, column) |
 | `src/extract/` | One file per part of a résumé: sections, contact details, experience, education, skills… |
 | `src/match.ts` | The score of a résumé against a job description |
-| `src/parse.ts` | Runs the readers and extractors and builds the result |
+| `src/parse.ts` | Runs the readers and extractors and builds the result, on any platform |
+| `src/parse-node.ts`, `src/browser.ts` | The Node and browser entry points: what input each takes and how each loads the PDF reader |
 | `playground/` | The local page and its server |
+| `site/` | The public demo page (`npm run build:site` builds it into `site-dist/`; the "Demo page" workflow publishes it) |
 | `bench/` | Accuracy measurement on résumés kept outside the repository |
 | `test/` | Unit and end-to-end tests on synthetic résumés |
 
@@ -80,7 +82,7 @@ Put the numbers before and after your change in the pull request. Only the total
 
 ## Sending a pull request
 
-1. `npm run typecheck && npm test && npm run build` pass.
+1. `npm run typecheck && npm test && npm run build && npm run build:site` pass.
 2. The benchmark totals before and after are in the description (when your change touches parsing or scoring).
 3. The pull request template's checklist is filled in.
 
