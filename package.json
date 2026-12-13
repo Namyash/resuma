@@ -1,6 +1,6 @@
 {
   "name": "resuma",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Rule-based résumé / CV parser for PDF and DOCX: reads text with its layout (columns, right-aligned dates, heading sizes) and returns typed JSON. No AI, no network.",
   "keywords": [
     "resume",

@@ -3,7 +3,14 @@
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
-## [0.1.0] - Unreleased
+## [0.1.1] - 2026-12-13
+
+### Changed
+
+- The package now links to its GitHub repository, issue tracker and home page, so the npm page shows where to report
+  a parsing mistake or send a fix. No code changes.
+
+## [0.1.0] - 2026-12-12
 
 First version.
 
