@@ -1,5 +1,11 @@
 # resuma
 
+[![npm version](https://img.shields.io/npm/v/resuma)](https://www.npmjs.com/package/resuma)
+[![CI](https://github.com/Namyash/resuma/actions/workflows/ci.yml/badge.svg)](https://github.com/Namyash/resuma/actions/workflows/ci.yml)
+[![licence: MIT](https://img.shields.io/npm/l/resuma)](https://github.com/Namyash/resuma/blob/main/LICENSE)
+
+![A résumé's name, job title, company, dates and skills, each highlighted and joined by a line to the same value in resuma's JSON output](https://raw.githubusercontent.com/Namyash/resuma/main/docs/brand/social-preview.png)
+
 A résumé / CV parser for JavaScript and TypeScript. Give it a PDF, a Word file (.docx) or plain text, and it returns
 typed, structured data: name, contact details, links, summary, skills with their group labels, work experience with
 dates and durations, total years of experience, education, projects, certifications and languages.
