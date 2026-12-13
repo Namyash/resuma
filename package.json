@@ -1,0 +1,75 @@
+{
+  "name": "resuma",
+  "version": "0.1.0",
+  "description": "Rule-based résumé / CV parser for PDF and DOCX: reads text with its layout (columns, right-aligned dates, heading sizes) and returns typed JSON. No AI, no network.",
+  "keywords": [
+    "resume",
+    "cv",
+    "resume-parser",
+    "cv-parser",
+    "pdf",
+    "docx",
+    "parser",
+    "recruiting",
+    "ats"
+  ],
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "bin": {
+    "resuma": "dist/cli.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "tsup",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "bench": "tsx bench/run.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "playground": "tsx watch --clear-screen=false playground/server.ts"
+  },
+  "dependencies": {
+    "pdfjs-dist": "6.5.438"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.8",
+    "pdf-lib": "1.17.1",
+    "tsup": "8.5.1",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3",
+    "vitest": "5.1.2"
+  },
+  "author": "Namya Shah",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Namyash/resuma.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Namyash/resuma/issues"
+  },
+  "homepage": "https://github.com/Namyash/resuma#readme"
+}

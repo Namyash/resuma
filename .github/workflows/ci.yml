@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      # The packed library must install and load in a project of its own.
+      - name: Install the packed library and load it both ways
+        run: |
+          npm pack --pack-destination "$RUNNER_TEMP"
+          mkdir "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
+          npm init -y > /dev/null
+          npm install "$RUNNER_TEMP"/resuma-*.tgz
+          node --input-type=module -e "import { parseResumeText, matchResume } from 'resuma'; const r = parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service'); if (!matchResume(r, { skills: ['SQL'] }).score) process.exit(1);"
+          node -e "const { parseResumeText } = require('resuma'); if (!parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service').skills.length) process.exit(1);"

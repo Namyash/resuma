@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>resuma playground</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header class="masthead">
+      <h1>resuma playground</h1>
+      <p id="status" class="status" role="status" aria-live="polite">Connecting to the playground server…</p>
+    </header>
+
+    <main class="bench">
+      <section class="inputs" aria-label="Job description and résumés">
+        <div class="field">
+          <div class="field-head">
+            <label for="job">Job description</label>
+            <button id="sample-job" type="button" class="link-button">Use a sample job</button>
+          </div>
+          <textarea
+            id="job"
+            rows="13"
+            spellcheck="false"
+            placeholder="Paste a job ad. The first short line is its title, a line like “Skills: Python, SQL” lists its skills, and every other line is a requirement."
+          ></textarea>
+        </div>
+
+        <fieldset class="weights">
+          <legend>How much each part counts</legend>
+          <label>Skills <input id="weight-skills" type="number" min="0" max="100" step="5" value="50" /></label>
+          <label>Requirements <input id="weight-keywords" type="number" min="0" max="100" step="5" value="30" /></label>
+          <label>Experience <input id="weight-experience" type="number" min="0" max="100" step="5" value="20" /></label>
+          <label>Education <input id="weight-education" type="number" min="0" max="100" step="5" value="0" /></label>
+        </fieldset>
+
+        <div class="field">
+          <div class="field-head">
+            <span class="field-label" id="resumes-label">Résumés</span>
+            <button id="sample-resume" type="button" class="link-button">Add a sample résumé</button>
+          </div>
+          <label class="drop" id="drop">
+            <input id="files" type="file" multiple accept=".pdf,.docx,.txt,application/pdf,text/plain" aria-labelledby="resumes-label" />
+            <span class="drop-main">Drop résumés here or choose files</span>
+            <span class="drop-note">PDF, DOCX or plain text. They are read by the server on this computer and never saved.</span>
+          </label>
+          <ul id="file-list" class="file-list" aria-label="Résumés added"></ul>
+        </div>
+
+        <div class="actions">
+          <button id="run" type="button" class="primary">Read and score</button>
+          <button id="pin" type="button" class="secondary" aria-pressed="false">Pin as baseline</button>
+        </div>
+        <p class="hint" id="compare-note">Changes are compared with the previous run.</p>
+      </section>
+
+      <section class="results" aria-label="Results">
+        <div id="empty" class="empty">
+          <h2>Add a résumé to start</h2>
+          <p>
+            Each résumé is read with the library in this folder. Edit anything under <code>src/</code> and save: the server restarts,
+            this page runs the same résumés again, and every value that changed is marked in yellow.
+          </p>
+        </div>
+
+        <ol id="ranking" class="ranking" aria-label="Résumés by score"></ol>
+
+        <article id="detail" class="detail" hidden>
+          <header class="detail-head">
+            <h2 id="detail-title"></h2>
+            <div id="score" class="score"></div>
+            <div id="changes" class="changes"></div>
+          </header>
+          <div class="tabs" role="tablist" aria-label="Views of this résumé">
+            <button role="tab" id="tab-read" data-tab="read" aria-selected="true">Résumé as read</button>
+            <button role="tab" id="tab-match" data-tab="match" aria-selected="false" tabindex="-1">Match</button>
+            <button role="tab" id="tab-sections" data-tab="sections" aria-selected="false" tabindex="-1">Sections</button>
+            <button role="tab" id="tab-diagnostics" data-tab="diagnostics" aria-selected="false" tabindex="-1">Diagnostics</button>
+            <button role="tab" id="tab-json" data-tab="json" aria-selected="false" tabindex="-1">JSON</button>
+          </div>
+          <div id="panel" class="panel" role="tabpanel" tabindex="0" aria-labelledby="tab-read"></div>
+        </article>
+      </section>
+    </main>
+  </body>
+</html>

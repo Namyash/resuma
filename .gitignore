@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+*.log
+# Benchmark output: it is made from real people's résumés, so it never leaves this machine.
+bench/out/
+bench/local/
