@@ -24,6 +24,17 @@ describe("readDate", () => {
 });
 
 describe("dateRangesIn", () => {
+  it("pairs two dates with months that stand side by side, as a PDF reads when its dash is drawn as a shape", () => {
+    const [range] = dateRangesIn("Data Analyst   Sep. 2023 Mar. 2024", NOW);
+    expect(range).toMatchObject({ start: { year: 2023, month: 9 }, end: { year: 2024, month: 3 }, current: false });
+    expect(dateRangesIn("Mar. 2021 Present", NOW)[0]).toMatchObject({ start: { year: 2021, month: 3 }, current: true });
+  });
+
+  it("does not pair bare years, or dates side by side that run backwards", () => {
+    expect(dateRangesIn("Awards 2019 2021", NOW)).toEqual([]);
+    expect(dateRangesIn("Mar 2024 Sep 2023", NOW)).toEqual([]);
+  });
+
   it("reads a range that runs to today", () => {
     const [range] = dateRangesIn("Store Manager  Jan 2020 – Present", NOW);
     expect(range).toMatchObject({ start: { year: 2020, month: 1 }, end: null, current: true });
@@ -53,6 +64,11 @@ describe("dateRangesIn", () => {
 });
 
 describe("other date helpers", () => {
+  it("counts a list of dates joined by 'and' as dates alone", () => {
+    expect(isOnlyDates("Summer 2012 and 2013")).toBe(true);
+    expect(isOnlyDates("Sales and 2013")).toBe(false);
+  });
+
   it("tells a line of dates alone", () => {
     expect(isOnlyDates("June 2013 – Current")).toBe(true);
     expect(isOnlyDates("to")).toBe(false);

@@ -155,3 +155,44 @@ function makeZipWithoutDocument(): Uint8Array {
   const bytes = Buffer.from(makeDocx([]));
   return new Uint8Array(Buffer.from(bytes.toString("latin1").replaceAll("word/document.xml", "word/elsewhere.xml"), "latin1"));
 }
+
+describe("parseResume on PDF layouts", () => {
+  it("keeps a large name apart from a small tagline set just under it", async () => {
+    const pdf = await makePdf([
+      [
+        { text: "Jordan", x: 200, top: 60, size: 30 },
+        { text: "Avery", x: 330, top: 60, size: 30, bold: true },
+        { text: "Payroll Specialist", x: 240, top: 67, size: 8 },
+        ...column(
+          [
+            "jordan.avery@example.com",
+            "Payroll specialist with eight years of running monthly payroll for teams of every size and shape",
+            { text: "EXPERIENCE", bold: true },
+            ["Payroll Clerk", "Jan 2020 - Present"],
+            "Contoso Ltd",
+            "- Ran the monthly payroll for four hundred staff across three sites and two separate countries",
+            "- Matched every timesheet to its contract before the payroll was closed and sent to the bank",
+          ],
+          { top: 90 },
+        ),
+      ],
+    ]);
+    const result = await parseResume(pdf, { now: NOW });
+    expect(result.name).toBe("Jordan Avery");
+    expect(result.headline).toBe("Payroll Specialist");
+  });
+
+  it("leaves out a footer repeated on every page", async () => {
+    const footer = (page: number) => ({ text: `Updated March 2026 - Jordan Avery - Resume - ${page}`, x: 220, top: 760, size: 8 });
+    const pdf = await makePdf([
+      [...column([{ text: "Jordan Avery", size: 20 }, "jordan.avery@example.com", { text: "EXPERIENCE", bold: true }, "Contoso Ltd", ["Payroll Clerk", "Jan 2020 - Present"], "- Ran the monthly payroll"]), footer(1)],
+      [...column(["Northwind Traders Inc.", ["Accounts Assistant", "Mar 2017 - Dec 2019"], "- Matched invoices to orders"]), footer(2)],
+    ]);
+    const result = await parseResume(pdf, { now: NOW });
+    expect(result.experience.map((job) => [job.title, job.company])).toEqual([
+      ["Payroll Clerk", "Contoso Ltd"],
+      ["Accounts Assistant", "Northwind Traders Inc."],
+    ]);
+    expect(JSON.stringify(result.experience)).not.toContain("Resume - ");
+  });
+});

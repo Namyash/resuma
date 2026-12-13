@@ -3,6 +3,39 @@
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.1.2] - 2026-12-13
+
+### Added
+
+- `ACCURACY.md`: how accurate resuma is on five sets of résumés, including 28 it was never tuned on, and how it compares
+  with five other offline JavaScript résumé parsers. Totals only; no résumé text.
+
+### Fixed
+
+Found by testing on public résumé templates the rules had never seen (LaTeX, Typst and web-builder samples). Each fix is
+a rule about layout, not about any template, and comes with a test.
+
+- A date range whose dash is drawn as a shape, not written as a character ("Sep. 2023 Mar. 2024", "Mar. 2021 Present"),
+  is read as a range. Only dates with months pair this way, so "2019 2021" stays two years.
+- A job dated with a list of dates ("Summer 2012 and 2013") is found, starting at the first one.
+- Bullets in front of each job's company line, with finer bullets holding the details ("• Company   City" / "Title
+  Dates" / "◦ what was done"), are read as entry markers, so those jobs are found with their dates.
+- A line that starts left of the line above, or is set in another text size, is no longer taken for a wrapped
+  continuation of it; the letter width used for that check no longer counts the gap before a right-aligned city or date.
+- A large name with a small tagline tucked under it is read as two lines ("Jordan Avery" and "Payroll Specialist"), not
+  one line mixing both.
+- Running headers and footers repeated on every page ("date · name · Résumé · 2") are left out instead of being read as
+  part of a job.
+- Company names keep a legal form after a comma ("Northwind Co., Ltd.") and their full stop ("Contoso Corp."); a name
+  ending in a legal form is no longer taken for a "City, Region" place.
+- Icon characters in front of a job's dates or place ("z July 2019", "* Springfield, IL") are dropped, and a short name
+  ending in "!" ("Contoso!") counts as a heading, not a sentence.
+- When a section writes "COMPANY | TITLE" for every job, the titles are found from the section as a whole: titles share
+  words from job to job while employers' names rarely do. This only decides when one side shares words and the other
+  shows nothing (no shared words, no name written twice); otherwise each job's own heading decides, as before.
+- "Title (Company)" is split when a section writes at least two jobs that way with different names in the brackets; a
+  single "(Contract)"-style note stays part of the title.
+
 ## [0.1.1] - 2026-12-13
 
 ### Changed

@@ -206,6 +206,9 @@ rest. Hover over them in your editor for the meaning of each field.
 
 ## Accuracy
 
+The full results, including a comparison with five other offline JavaScript résumé parsers, are in
+[`ACCURACY.md`](ACCURACY.md). The main numbers:
+
 Measured with the benchmark in [`bench/`](bench/README.md) on résumés kept on the author's machine (they are real
 people's documents and are not in this repository).
 
@@ -218,9 +221,9 @@ answers come from the HTML each PDF was printed from.
 | Section headings found / headings found that are real | 97.4% / 96.7% |
 | Jobs: start date found | 97.4% |
 | Jobs: end date or "current" right | 85.0% |
-| Jobs: number of jobs exactly right | 81.4% |
-| Jobs: title exactly / title containing the expected one | 57.1% / 77.9% |
-| Jobs: company | 41.4% (see the note below) |
+| Jobs: number of jobs exactly right | 81.3% |
+| Jobs: title exactly / title containing the expected one | 57.6% / 78.2% |
+| Jobs: company | 41.9% (see the note below) |
 | Total years of experience, within half a year | 97.8% |
 | Education: degree / school / subject | 86.9% / 83.1% / 59.6% |
 | Skills found when there is a skills section | 98.3% |
@@ -238,9 +241,30 @@ answers come from the HTML each PDF was printed from.
 | Education degree / school | 26/26, 23/23 |
 | Skills found | 9/9 |
 
+**28 résumés the rules were never tuned on.** Public template samples made with other tools: the 18 template previews
+of [Reactive Resume](https://github.com/AmruthPillai/Reactive-Resume) (a web builder, 18 different people), the 9 theme
+examples of [RenderCV](https://github.com/rendercv/rendercv) and one [Typst template](https://github.com/stuxf/basic-typst-resume-template)
+example: 94 jobs and 37 schools. The expected answers were written from each PDF before any parser ran on it, with the
+code frozen. The first run caught a new rule (telling title from company across a whole section) swapping them on
+RenderCV's samples, so that rule was made more cautious; the numbers below are after that one correction, so they are no
+longer fully independent of this set.
+
+| Field | 0.1.1 | This version |
+|---|---|---|
+| Name / e-mail / phone | 89% / 100% / 100% | 89% / 100% / 100% |
+| Number of jobs exactly right | 86% | 86% |
+| Job title, exactly | 61% | 60% |
+| Company, exactly | 50% | 61% |
+| Job start date | 85% | 85% |
+| School / degree | 89% / 86% | 89% / 86% |
+
+Measured the same way on the same 28 files, OpenResume's parser (the best-known open-source JavaScript one) got 45% of
+titles, 44% of companies and 65% of schools exactly; four other offline npm résumé parsers got under 5% of titles.
+
 Read these numbers with care:
 
-- The rules were tuned while looking at both sets, so these are not numbers on unseen résumés. The dataset results were
+- The rules were tuned while looking at the dataset and the hand-labelled set, so those are not numbers on unseen
+  résumés; the 28 above are the closest to that. The dataset results were
   steady between a 200-résumé sample used for tuning and the full set, but your own résumés may differ: label a few and
   run the benchmark (see [`bench/README.md`](bench/README.md)).
 - Neither set has DOCX files, and the labelled set has no two-column pages: DOCX and two-column reading are checked
@@ -259,8 +283,11 @@ Read these numbers with care:
 - **Layouts it does not handle well:** more than two columns, text in images or curves, job lines where title, company
   and place run together without separators, very unusual date formats ("Q3 '19", day-first numeric dates are read for
   their month and year only), and names that are not near the top of the first page.
-- **Company or title?** When a job line has two pieces and nothing tells them apart (no place, no "Inc"/"Ltd", no "at"),
-  the first is taken as the title.
+- **Company or title?** When a job line has two pieces and nothing tells them apart (no place, no "Inc"/"Ltd", no "at",
+  and no pattern across the section's jobs), the first is taken as the title.
+- **A place written as one word** (a country or city alone, "Remote" aside) is not recognised as a place, so on a line like
+  "Company   Lisbon" it can be taken for a name.
+- **Section names drawn as graphics** (rotated or in an image) leave no heading to find, so the jobs under them are missed.
 - A bare year ("2019 – 2020") counts as January to December, which can overstate a short job's length.
 
 ## Privacy

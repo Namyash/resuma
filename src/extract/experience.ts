@@ -36,6 +36,10 @@ export interface EntryLines {
   body: Line[];
 }
 
+/** A line of more than this many words that ends in ".", "!" or "?" is a sentence; a shorter one is a name ("Contoso!", "Sales Rep."). */
+const SENTENCE_MIN_WORDS = 4;
+const isSentence = (text: string) => /[.!?]$/.test(text.trim()) && wordCount(text) > SENTENCE_MIN_WORDS;
+
 /** Whether a line sits right of its section's left edge (an indented description). */
 function indentTest(lines: readonly Line[]): (line: Line) => boolean {
   const leftEdge = Math.min(...lines.map((line) => line.left));
@@ -46,11 +50,11 @@ function indentTest(lines: readonly Line[]): (line: Line) => boolean {
 function descriptionTest(lines: readonly Line[]): (line: Line) => boolean {
   const isIndented = indentTest(lines);
   return (line) =>
-    isBullet(line.text) || isIndented(line) || wordCount(line.text) > HEADING_MAX_WORDS * 1.5 || (/[.!?]$/.test(line.text.trim()) && wordCount(line.text) > 4);
+    isBullet(line.text) || isIndented(line) || wordCount(line.text) > HEADING_MAX_WORDS * 1.5 || isSentence(line.text);
 }
 
 /** Whether a line can be part of a job's heading: short, not a sentence, not "Label: value". */
-const isHeadingLike = (line: Line) => wordCount(line.text) <= HEADING_MAX_WORDS && !/[.!?]$/.test(line.text.trim()) && !isLabelLine(line.text);
+const isHeadingLike = (line: Line) => wordCount(line.text) <= HEADING_MAX_WORDS && !isSentence(line.text) && !isLabelLine(line.text);
 
 /**
  * The dates that anchor a job on this line, or null. The line must be a heading's length (dates may sit anywhere in it:
@@ -70,9 +74,11 @@ function anchorDates(line: Line, isIndented: boolean, now: Date): FoundRange | n
   }
   if (words > HEADING_MAX_WORDS || isSentence) return null;
   const lastPart = line.parts.at(-1)!.text;
-  const single = datesIn(lastPart, now).at(-1);
-  if (!single) return null;
   const ownPart = line.parts.length > 1 && isOnlyDates(lastPart);
+  // A piece of dates alone that is no range lists them ("Summer 2012 and 2013"): the first is when the job started.
+  const partDates = datesIn(lastPart, now);
+  const single = ownPart ? partDates[0] : partDates.at(-1);
+  if (!single) return null;
   const endsWithMonth = single.month !== null && trimSeparators(lastPart.slice(lastPart.lastIndexOf(single.text) + single.text.length)) === "";
   if (!ownPart && !endsWithMonth) return null;
   return { written: single.text, index: line.text.lastIndexOf(single.text), start: single, end: null, current: false };
@@ -101,9 +107,32 @@ function joinDateOnlyLines(lines: readonly Line[]): Line[] {
   return joined;
 }
 
+/**
+ * Bullets that mark entries rather than points. When a section's bullets come at two depths and every plain line sits right
+ * of the outer ones ("• Company   City" / "  Title   Dates" / "    ◦ what was done"), each outer bullet stands in front of
+ * an entry's heading: it is taken off and the line moved to the plain lines' edge, so the heading reads like any other.
+ * A section with one depth of bullets is left as it is.
+ */
+function withEntryBulletsUnmarked(lines: readonly Line[]): Line[] {
+  const bulletLefts = lines.filter((line) => isBullet(line.text)).map((line) => line.left);
+  const plainLines = lines.filter((line) => !isBullet(line.text));
+  if (!bulletLefts.length || !plainLines.length) return [...lines];
+  const outerLeft = Math.min(...bulletLefts);
+  const plainLeft = Math.min(...plainLines.map((line) => line.left));
+  const hasDeeperBullets = bulletLefts.some((left) => left > outerLeft + INDENT_POINTS);
+  if (!hasDeeperBullets || plainLeft <= outerLeft + INDENT_POINTS) return [...lines];
+  return lines.map((line) => {
+    if (!isBullet(line.text) || line.left > outerLeft + INDENT_POINTS) return line;
+    const [first, ...rest] = line.parts;
+    const parts = [{ ...first!, text: withoutBullet(first!.text), left: plainLeft }, ...rest].filter((part) => part.text);
+    if (!parts.length) return line;
+    return { ...line, parts, text: parts.map((part) => part.text).join(" | "), left: plainLeft };
+  });
+}
+
 /** A section's lines grouped into entries anchored on their dates (jobs, and projects written like jobs). */
 export function datedEntriesOf(sectionLines: readonly Line[], now: Date): EntryLines[] {
-  const lines = joinDateOnlyLines(sectionLines);
+  const lines = joinDateOnlyLines(withEntryBulletsUnmarked(sectionLines));
   const isDescription = descriptionTest(lines);
   const isIndented = indentTest(lines);
   const anchors = lines.map((line) => anchorDates(line, isIndented(line), now));
@@ -243,8 +272,11 @@ function withoutTrailingDate(piece: string, now: Date): string {
   return trimSeparators(piece.slice(0, piece.lastIndexOf(last.text)));
 }
 
-/** One or two capitalised words: a town written alone after a comma ("Acme Corp, Springfield"). */
-const SHORT_PLACE = /^\p{Lu}[\p{L}.' -]*$/u;
+/**
+ * One or two capitalised words: a town written alone after a comma ("Acme Corp, Springfield"). It has lower-case letters,
+ * so an abbreviation ("Northwind Command, NWC") is not one; nor is an organisation's legal form ("Northwind Co., Ltd.").
+ */
+const SHORT_PLACE = /^\p{Lu}\p{Ll}[\p{L}.' -]*$/u;
 
 /**
  * "Company, City, Region" → ["Company", "City, Region"]. A single town after the comma counts only when the piece is not
@@ -254,14 +286,34 @@ function splitTrailingPlace(segment: string, afterFirst: boolean, now: Date): [s
   const pieces = segment.split(/,\s+/);
   for (let start = 1; start < pieces.length; start++) {
     const rest = pieces.slice(start).join(", ");
-    const lone = start === pieces.length - 1 && afterFirst && SHORT_PLACE.test(rest) && wordCount(rest) <= 2;
+    const lone = start === pieces.length - 1 && afterFirst && SHORT_PLACE.test(rest) && wordCount(rest) <= 2 && !ORGANISATION_ENDING.test(rest);
     if (isPlace(rest, now) || lone) return [pieces.slice(0, start).join(", "), rest];
   }
   return [segment, null];
 }
 
-/** A job's title, company and place from its heading lines (with dates and "(3 months)"-style notes taken out). */
-export function titleCompanyPlace(heading: readonly Line[], now: Date): { title: string | null; company: string | null; location: string | null } {
+/** A job's heading read into names (title, company) and places, in the order written. */
+interface HeadingPieces {
+  entities: HeadingPiece[];
+  places: HeadingPiece[];
+  /** Whether it says "Title at Company", which settles which name is which. */
+  saidAt: boolean;
+}
+
+interface TitleCompanyPlace {
+  title: string | null;
+  company: string | null;
+  location: string | null;
+}
+
+/**
+ * An icon drawn from an icon font reads as a stray character: a lone lower-case letter or symbol in front of a date or a
+ * place ("z July 2019", "* Springfield, IL"). Names and titles never start that way.
+ */
+const ICON_IN_FRONT = /^(?:\p{Ll}|[^\p{L}\p{N}\s&("'“‘])(?:\s+|$)/u;
+
+/** The names and places of a job's heading lines, with dates and "(3 months)"-style notes taken out. */
+function headingPiecesOf(heading: readonly Line[], now: Date): HeadingPieces {
   const entities: HeadingPiece[] = [];
   const places: HeadingPiece[] = [];
   let saidAt = false;
@@ -275,9 +327,11 @@ export function titleCompanyPlace(heading: readonly Line[], now: Date): { title:
     if (at) saidAt = true;
     const segments = at ? [at[1]!, ...at[2]!.split(STRONG_SEPARATOR)] : text.split(STRONG_SEPARATOR);
     for (const raw of segments) {
-      const segment = withoutTrailingDate(trimSeparators(raw), now);
+      const segment = withoutTrailingDate(trimSeparators(trimSeparators(raw).replace(ICON_IN_FRONT, "")), now);
       if (!segment || !/\p{L}/u.test(segment) || isOnlyDates(segment)) continue;
-      if (isPlace(segment, now) || /^(?:remote|hybrid|on-?site)$/i.test(segment)) places.push({ text: segment, line: lineIndex });
+      // "Northwind Co., Ltd." reads like "City, Region" but ends in an organisation's legal form: it is a name, not a place.
+      const isPlaceNotOrganisation = isPlace(segment, now) && !ORGANISATION_ENDING.test(segment);
+      if (isPlaceNotOrganisation || /^(?:remote|hybrid|on-?site)$/i.test(segment)) places.push({ text: segment, line: lineIndex });
       else {
         const [entity, place] = splitTrailingPlace(segment, entities.length > 0, now);
         entities.push({ text: entity, line: lineIndex });
@@ -293,9 +347,18 @@ export function titleCompanyPlace(heading: readonly Line[], now: Date): { title:
     const [first, ...rest] = entities[0]!.text.split(/,\s+/);
     entities.splice(0, 1, { text: first!, line: entities[0]!.line }, { text: rest.join(", "), line: entities[0]!.line });
   }
+  return { entities, places, saidAt };
+}
 
+/**
+ * Which name is the title and which the company. `titleComesSecond` is what the whole section shows (see
+ * {@link titlesComeSecondIn}); null when it shows nothing, and the job's own heading decides.
+ */
+function namedPieces({ entities, places, saidAt }: HeadingPieces, titleComesSecond: boolean | null): TitleCompanyPlace {
   let [title, company] = [entities[0] ?? null, entities[1] ?? null];
-  if (title && company && !saidAt) {
+  if (title && company && !saidAt && titleComesSecond !== null) {
+    if (titleComesSecond) [title, company] = [company, title];
+  } else if (title && company && !saidAt) {
     // The organisation is usually written next to its place, and its name often ends in "Inc", "Ltd", "University"…
     const placeLines = new Set(places.map((p) => p.line));
     const titleLooksLikeCompany =
@@ -310,17 +373,87 @@ export function titleCompanyPlace(heading: readonly Line[], now: Date): { title:
     company = { text: first!, line: place.line };
     place = { text: rest.join(", "), line: place.line };
   }
-  // A sentence's full stop is dropped ("… at Chess Club."), an abbreviation's kept ("Acme Inc.").
-  const clean = (piece: HeadingPiece | null) => (piece ? shorten(piece.text.replace(/(\p{L}{4,})\.$/u, "$1"), MAX_SHORT_TEXT) : null);
+  // A sentence's full stop is dropped ("… at Chess Club."), an abbreviation's kept ("Acme Inc.", "Northwind Corp.").
+  const withoutSentenceStop = (text: string) => (ORGANISATION_ENDING.test(text) ? text : text.replace(/(\p{L}{4,})\.$/u, "$1"));
+  const clean = (piece: HeadingPiece | null) => (piece ? shorten(withoutSentenceStop(piece.text), MAX_SHORT_TEXT) : null);
   return { title: clean(title), company: clean(company), location: clean(place) };
+}
+
+/** A job's title, company and place from its heading lines (with dates and "(3 months)"-style notes taken out). */
+export function titleCompanyPlace(heading: readonly Line[], now: Date): TitleCompanyPlace {
+  return namedPieces(headingPiecesOf(heading, now), null);
+}
+
+/** A name with another in brackets after it: "Line Cook (Osteria Verde)". Brackets with numbers are notes. */
+const NAME_WITH_BRACKETED_NAME = /^(.+?)\s*\(([^()\d]*\p{L}[^()\d]*)\)$/u;
+
+/**
+ * Jobs written "Title (Company)" split into their two names, when the section writes at least two jobs this way with
+ * different names in the brackets. One job alone, or the same word in every bracket ("(Contract)"), is a note.
+ */
+function withBracketedCompaniesSplit(jobs: readonly HeadingPieces[]): HeadingPieces[] {
+  const bracketed = (pieces: HeadingPieces) => (pieces.entities.length === 1 && !pieces.saidAt ? pieces.entities[0]!.text.match(NAME_WITH_BRACKETED_NAME) : null);
+  const names = new Set(jobs.map(bracketed).filter((match) => match).map((match) => match![2]!.trim().toLowerCase()));
+  if (jobs.filter(bracketed).length < 2 || names.size < 2) return [...jobs];
+  return jobs.map((pieces) => {
+    const match = bracketed(pieces);
+    if (!match) return pieces;
+    const line = pieces.entities[0]!.line;
+    return { ...pieces, entities: [{ text: match[1]!.trim(), line }, { text: match[2]!.trim(), line }] };
+  });
+}
+
+/** Little words that say nothing about a name ("Head of Sales and Marketing"). */
+const LINKING_WORDS = new Set(["and", "the", "for", "of", "at", "in", "on", "with", "to"]);
+/** Words are compared on their first letters, so "Engineer" and "Engineering" count as one word. */
+const SHARED_WORD_PREFIX = 5;
+/** At least this many jobs must share words in one place before the section's layout is trusted over each heading's own clues. */
+const MIN_JOBS_SHARING_WORDS = 2;
+
+/** What one place in a section's headings shows across its jobs. */
+interface NamesAcrossJobs {
+  /** How many different names share a word with another different name ("Software Engineer", "Software Engineering Intern"). */
+  sharingWords: number;
+  /** Whether a name is written more than once. */
+  repeats: boolean;
+}
+
+function namesAcrossJobs(texts: readonly string[]): NamesAcrossJobs {
+  const distinct = [...new Set(texts.map((text) => text.toLowerCase().trim()))];
+  const wordsOf = distinct.map(
+    (text) => new Set(text.split(/[^\p{L}]+/u).filter((word) => word.length >= 3 && !LINKING_WORDS.has(word)).map((word) => word.slice(0, SHARED_WORD_PREFIX))),
+  );
+  const sharingWords = wordsOf.filter((words, i) => wordsOf.some((other, j) => j !== i && [...words].some((word) => other.has(word)))).length;
+  return { sharingWords, repeats: distinct.length < texts.length };
+}
+
+/**
+ * Whether a section writes each job's title after its company ("FABRIKAM | SOFTWARE ENGINEER", or a company line over a
+ * title line), read from the section as a whole: job titles share words from job to job ("Software Engineer", "Software
+ * Engineering Intern") while employers' names rarely do. It decides only when one side shares words and the other shows
+ * nothing at all, neither shared words nor a name written twice: employers share words too ("Fabrikam Research", "Contoso
+ * Research"), and a title repeats ("Research Intern" four times) as often as an employer does (one employer for three roles).
+ * Otherwise null, and each job's own heading decides.
+ */
+function titlesComeSecondIn(jobs: readonly HeadingPieces[]): boolean | null {
+  const named = jobs.filter((pieces) => pieces.entities.length >= 2 && !pieces.saidAt);
+  const first = namesAcrossJobs(named.map((pieces) => pieces.entities[0]!.text));
+  const second = namesAcrossJobs(named.map((pieces) => pieces.entities[1]!.text));
+  const showsNothing = (side: NamesAcrossJobs) => side.sharingWords === 0 && !side.repeats;
+  if (second.sharingWords >= MIN_JOBS_SHARING_WORDS && showsNothing(first)) return true;
+  if (first.sharingWords >= MIN_JOBS_SHARING_WORDS && showsNothing(second)) return false;
+  return null;
 }
 
 /** The jobs of one experience section, in the order written. */
 export function experienceOf(sectionLines: readonly Line[], now: Date): Experience[] {
   if (!sectionLines.length) return [];
-  return datedEntriesOf(sectionLines, now)
-    .map((job) => {
-      const { title, company, location } = titleCompanyPlace(job.heading, now);
+  const entries = datedEntriesOf(sectionLines, now);
+  const headings = withBracketedCompaniesSplit(entries.map((job) => headingPiecesOf(job.heading, now)));
+  const titleComesSecond = titlesComeSecondIn(headings);
+  return entries
+    .map((job, index) => {
+      const { title, company, location } = namedPieces(headings[index]!, titleComesSecond);
       const startDate = job.dates?.start ?? null;
       const current = job.dates?.current ?? false;
       return {

@@ -10,6 +10,11 @@ import { lineFromParts, normalizeText, withColumnRight, type Line, type LinePart
 
 /** Two pieces of text are on one line when their baselines are closer than this share of the larger text size (a raised "th" stays on its line). */
 const SAME_LINE_SHARE = 0.5;
+/**
+ * Text at least this many times larger than its neighbour is a different line unless the baselines nearly meet: a big
+ * name with a small tagline tucked under it is two lines, while a raised "th" (a little smaller) stays on its line.
+ */
+const DIFFERENT_LINE_SIZE_RATIO = 2;
 /** A gap wider than this share of the text size is a space between two words. */
 const WORD_GAP_SHARE = 0.12;
 /** A gap wider than this many text sizes splits a line into parts. */
@@ -98,7 +103,11 @@ function linesOf(pieces: readonly TextPiece[], page: number, column: Line["colum
   const rows: { y: number; size: number; pieces: TextPiece[] }[] = [];
   for (const piece of [...pieces].sort((p, q) => q.y - p.y || p.x - q.x)) {
     const row = rows.at(-1);
-    if (row && Math.abs(row.y - piece.y) <= SAME_LINE_SHARE * Math.max(row.size, piece.size)) {
+    const sizes = row ? [row.size, piece.size] : [];
+    const verySizesApart = row !== undefined && Math.max(...sizes) > DIFFERENT_LINE_SIZE_RATIO * Math.min(...sizes);
+    // Baselines are compared against the larger size, or the smaller one when the sizes are far apart.
+    const closeEnough = row !== undefined && Math.abs(row.y - piece.y) <= SAME_LINE_SHARE * (verySizesApart ? Math.min(...sizes) : Math.max(...sizes));
+    if (row && closeEnough) {
       row.pieces.push(piece);
       // The line's baseline is its largest text's: a raised "th" read first does not move it.
       if (piece.size > row.size) Object.assign(row, { y: piece.y, size: piece.size });
@@ -138,6 +147,33 @@ function linesOf(pieces: readonly TextPiece[], page: number, column: Line["colum
     }
   }
   return lines;
+}
+
+/** A line's text with numbers and spacing evened out, so "Name · Résumé · 1" and "Name · Résumé · 2" read alike. */
+const furnitureKey = (line: Line) => line.text.toLowerCase().replace(/\d+/g, "#").replace(/\s+/g, " ").trim();
+
+/**
+ * The lines without running headers and footers: a line at the top or bottom of its page (or across both columns of a
+ * two-column page) whose text, numbers aside, opens or closes nearly every page ("date · name · Résumé · 2"). Such a
+ * line is page furniture, not content, and would otherwise be read as part of the section it falls in.
+ */
+function withoutPageFurniture(lines: readonly Line[], pageCount: number): Line[] {
+  if (pageCount < 2) return [...lines];
+  const edgeLines = new Set<Line>();
+  for (let page = 1; page <= pageCount; page++) {
+    const onPage = lines.filter((line) => line.page === page);
+    const edges = [onPage[0], onPage.at(-1), ...onPage.filter((line) => line.column === 0 && onPage.some((other) => other.column !== 0))];
+    for (const line of edges) if (line) edgeLines.add(line);
+  }
+  const pagesOfKey = new Map<string, Set<number>>();
+  for (const line of edgeLines) {
+    const key = furnitureKey(line);
+    if (!/\p{L}/u.test(key)) continue;
+    pagesOfKey.set(key, (pagesOfKey.get(key) ?? new Set()).add(line.page));
+  }
+  // On every page, or every page but one (a first page that carries the name instead).
+  const isFurniture = (line: Line) => edgeLines.has(line) && (pagesOfKey.get(furnitureKey(line))?.size ?? 0) >= Math.max(2, pageCount - 1);
+  return lines.filter((line) => !isFurniture(line));
 }
 
 /** The names of the page's bold fonts, from the font names the PDF gives ("ABCDEF+Calibri-Bold"). */
@@ -229,7 +265,7 @@ export async function readPdf(data: Uint8Array, options: PdfReadOptions): Promis
         ...linesOf(pieces.filter((p) => p.x >= gap + half), number, 2),
       );
     }
-    return { lines: withColumnRight(lines), pages: document.numPages, twoColumnPages, links: [...new Set(links)], warnings };
+    return { lines: withColumnRight(withoutPageFurniture(lines, pagesRead)), pages: document.numPages, twoColumnPages, links: [...new Set(links)], warnings };
   } catch (error) {
     if (timedOut) throw new Error(`Reading the PDF took longer than ${options.timeoutMs} ms.`);
     throw error;

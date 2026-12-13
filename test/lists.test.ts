@@ -1,13 +1,35 @@
 import { describe, expect, it } from "vitest";
 import { certificationsOf } from "../src/extract/certifications.js";
 import { languagesOf } from "../src/extract/languages.js";
-import { listItems } from "../src/extract/lists.js";
+import { continuesLine, listItems } from "../src/extract/lists.js";
+import type { Line } from "../src/read/line.js";
 import { projectsOf } from "../src/extract/projects.js";
 import { linesOf, NOW } from "./helpers/lines.js";
 
 describe("listItems", () => {
   it("joins a wrapped item and starts a new one at each bullet", () => {
     expect(listItems(linesOf("• Forklift licence, valid in all\n  states and on site\n• First aid"))).toEqual(["Forklift licence, valid in all states and on site", "First aid"]);
+  });
+});
+
+describe("continuesLine", () => {
+  // A long line that reaches its column's right edge, as a wrapped paragraph's line does.
+  const reachingEdge: Line = { text: "Built the weekly sales dashboard used by sixty store managers in the region", parts: [{ text: "Built the weekly sales dashboard used by sixty store managers in the region", left: 72, right: 560 }], size: 10, bold: false, left: 72, right: 560, columnRight: 576, gapAbove: 0.2, page: 1, column: 0, styleHeading: false };
+  const lineAt = (text: string, left: number, right: number, size = 10, parts = [{ text, left, right }]): Line => ({ ...reachingEdge, text: parts.map((p) => p.text).join(" | "), parts, left, right, size });
+
+  it("takes a line at the paragraph's margin after one that reached the edge as wrapped", () => {
+    expect(continuesLine(reachingEdge, lineAt("Forecast demand within five percent", 72, 260))).toBe(true);
+  });
+
+  it("does not take a line in another text size, or one starting left of the line above, as wrapped", () => {
+    expect(continuesLine(reachingEdge, lineAt("Contoso Ltd", 72, 140, 11))).toBe(false);
+    expect(continuesLine(reachingEdge, lineAt("Contoso Ltd", 47, 115))).toBe(false);
+  });
+
+  it("measures letters on the first piece, not across the gap before a piece pushed to the right", () => {
+    const companyAndCity = lineAt("x", 72, 560, 10, [{ text: "Contoso", left: 72, right: 110 }, { text: "Portland, OR", left: 500, right: 560 }]);
+    const shortAbove = { ...reachingEdge, right: 470 };
+    expect(continuesLine(shortAbove, companyAndCity)).toBe(false);
   });
 });
 

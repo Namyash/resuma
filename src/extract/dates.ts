@@ -29,12 +29,19 @@ const RANGE_JOIN = String.raw`\s*(?:-|–|—|~|→|\bto\b|\btill\b|\buntil\b|\b
 
 /** "Jan 2020 – Mar 2022", "2019 to present", "2019-21" (the end written with two digits). */
 const RANGE = new RegExp(String.raw`(${DATE})${RANGE_JOIN}(${DATE}|${ONGOING}\b|\d{2}(?!\d))`, "giu");
+/** A date written with its month ("Sep. 2023", "March '19"): specific enough to pair with the next one without a joining word. */
+const MONTH_DATE = String.raw`${MONTH}[\s,.\-/'’]*(?:${YEAR}|${SHORT_YEAR})`;
+/**
+ * "Sep. 2023 Mar. 2024", "Mar. 2021 Present": two dates with only a space between them, as a PDF reads when its dash is
+ * drawn as a shape rather than written as a character. Only dates with months pair this way, so "2019 2021" stays two years.
+ */
+const RANGE_WITHOUT_JOIN = new RegExp(String.raw`(${MONTH_DATE})\s+(${MONTH_DATE}|${ONGOING}\b)`, "giu");
 /** "Since 2019", "From March 2020" with no end: still going. */
 const OPEN_RANGE = new RegExp(String.raw`\b(?:since|from)\s+(${DATE})(?!${RANGE_JOIN}(?:${DATE}|${ONGOING}))`, "giu");
 const SINGLE_DATE = new RegExp(DATE, "giu");
 const ONGOING_ALONE = new RegExp(String.raw`^${ONGOING}$`, "iu");
-/** What a line holding only dates is made of. */
-const DATE_PIECE = new RegExp(String.raw`${DATE}|${ONGOING}|\b(?:to|till|until|through|since|from)\b|[-–—~→]`, "giu");
+/** What a line holding only dates is made of, including a list of them ("Summer 2012 and 2013", "2019 & 2021"). */
+const DATE_PIECE = new RegExp(String.raw`${DATE}|${ONGOING}|\b(?:to|till|until|through|since|from|and)\b|[-–—~→&]`, "giu");
 /** A line that stops in the middle of a range: a date and a joining word at its end ("… · Jan 2022 to"). */
 const OPEN_RANGE_AT_END = new RegExp(String.raw`(?:${DATE})${RANGE_JOIN}$`, "iu");
 /** A line that starts with what can end a range: a date or a "still doing it" word ("present", "Dec 2021 | City"). */
@@ -96,7 +103,11 @@ const todayOf = (now: Date): ResumeDate => ({ text: "", year: now.getUTCFullYear
 /** Every date range written in a text, in order of appearance. */
 export function dateRangesIn(text: string, now: Date): FoundRange[] {
   const found: FoundRange[] = [];
-  for (const match of text.matchAll(RANGE)) {
+  const overlapsFound = (index: number, length: number) => found.some((range) => index < range.index + range.written.length && range.index < index + length);
+  // Ranges with a joining word first; then dates side by side that no such range already covers.
+  const matches = [...text.matchAll(RANGE), ...text.matchAll(RANGE_WITHOUT_JOIN)];
+  for (const match of matches) {
+    if (overlapsFound(match.index, match[0].length)) continue;
     const [written, startText = "", endText = ""] = match;
     const start = readDate(startText, now);
     if (!start) continue;
@@ -118,8 +129,7 @@ export function dateRangesIn(text: string, now: Date): FoundRange[] {
   }
   for (const match of text.matchAll(OPEN_RANGE)) {
     const start = readDate(match[1] ?? "", now);
-    const overlaps = found.some((range) => match.index < range.index + range.written.length && range.index < match.index + match[0].length);
-    if (start && !overlaps) found.push({ written: match[0].trim(), index: match.index, start, end: null, current: true });
+    if (start && !overlapsFound(match.index, match[0].length)) found.push({ written: match[0].trim(), index: match.index, start, end: null, current: true });
   }
   return found.sort((a, b) => a.index - b.index);
 }
