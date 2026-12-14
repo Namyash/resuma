@@ -1,10 +1,10 @@
 /**
- * resuma for browsers: the same parser, reading a résumé the page already has (a dropped or chosen file, or its bytes).
+ * resuma-parser for browsers: the same parser, reading a résumé the page already has (a dropped or chosen file, or its bytes).
  * Everything runs in the page; nothing is sent anywhere. Bundlers pick this file automatically through the package's
- * "browser" export, or import it as "resuma/browser".
+ * "browser" export, or import it as "resuma-parser/browser".
  *
  * @example
- * import { parseResume } from "resuma/browser";
+ * import { parseResume } from "resuma-parser/browser";
  * input.addEventListener("change", async () => {
  *   const resume = await parseResume(input.files[0]);
  *   console.log(resume.name, resume.experience[0]?.title);

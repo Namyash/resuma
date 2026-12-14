@@ -1,4 +1,4 @@
-// resuma playground page. Plain JavaScript with no build step, so a contributor can read and change it directly.
+// resuma-parser playground page. Plain JavaScript with no build step, so a contributor can read and change it directly.
 // Résumé text is only ever inserted as text (never as HTML), so a crafted résumé cannot run anything in this page.
 
 const PARTS = [
@@ -10,7 +10,7 @@ const PARTS = [
 const POLL_MS = 1500;
 const RERUN_AFTER_TYPING_MS = 700;
 const MAX_FILE_BYTES = 10 * 1024 * 1024;
-const STORAGE_KEY = "resuma-playground";
+const STORAGE_KEY = "resuma-parser-playground";
 const CHANGES_SHOWN = 60;
 
 const SAMPLE_JOB = `Store Operations Manager

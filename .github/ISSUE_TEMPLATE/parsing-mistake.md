@@ -1,6 +1,6 @@
 ---
 name: Parsing mistake
-about: A résumé (or a layout) that resuma reads wrongly
+about: A résumé (or a layout) that resuma-parser reads wrongly
 labels: parsing
 ---
 
@@ -24,6 +24,6 @@ For example: the job title came out as the company, a section was missed, the da
 Attach a made-up résumé that shows the problem, or paste the relevant lines with invented content.
 
 **Output**
-The relevant part of `npx resuma your-synthetic-file.pdf --no-text`.
+The relevant part of `npx resuma-parser your-synthetic-file.pdf --no-text`.
 
-**resuma version**
+**resuma-parser version**

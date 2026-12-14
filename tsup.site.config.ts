@@ -6,7 +6,7 @@ import { defineConfig } from "tsup";
  * PDF only, so the page opens fast. Build with `npm run build:site`.
  */
 export default defineConfig({
-  entry: { resuma: "src/browser.ts" },
+  entry: { "resuma-parser": "src/browser.ts" },
   outDir: "site-dist",
   publicDir: "site/public",
   format: ["esm"],

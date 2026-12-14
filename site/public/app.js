@@ -1,6 +1,6 @@
-// The demo page: reads a dropped résumé with the resuma library inside the page and shows what was found.
+// The demo page: reads a dropped résumé with the resuma-parser library inside the page and shows what was found.
 // Nothing is sent anywhere (the page's security policy forbids any connection), and nothing is stored.
-import { matchResume, parseJobDescription, parseResume, parseResumeText } from "./resuma.js";
+import { matchResume, parseJobDescription, parseResume, parseResumeText } from "./resuma-parser.js";
 
 // Made-up examples for visitors without a résumé to hand (the same ones as the developer playground).
 const SAMPLE_RESUME = `Morgan Ellis

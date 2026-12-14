@@ -1,6 +1,6 @@
 name: Demo page
 
-# Builds the demo page (site/ with the browser build of resuma) and publishes it on GitHub Pages.
+# Builds the demo page (site/ with the browser build of resuma-parser) and publishes it on GitHub Pages.
 # Runs on every push to main, so the page always reads résumés with the latest code.
 on:
   push:

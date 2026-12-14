@@ -1,11 +1,13 @@
-# How accurate is resuma?
+# How accurate is resuma-parser?
+
+Versions up to 0.2.0 were published under the name `resuma`; the version numbers below are the same releases.
 
 Every number here was measured on PDFs on the author's machine. Nothing in this file holds a résumé's text or contact
 details: only totals. The résumés of real people were never copied into this repository.
 
 ## The short answer
 
-- **Contact details, dates, schools and degrees** are read well on most layouts: 85–100% on résumés resuma was never
+- **Contact details, dates, schools and degrees** are read well on most layouts: 85–100% on résumés resuma-parser was never
   tuned on.
 - **Job titles and companies** are the hard part: about 60% exactly right on unseen résumés, more on plain one-column
   layouts, less on designed templates. Use the result with a person checking it, not for automatic rejection.
@@ -39,7 +41,7 @@ one correction, so this set is no longer fully independent. The next check shoul
 
 | Parser | Version | How it reads | What happened |
 |---|---|---|---|
-| **resuma** | 0.1.2 and 0.1.1 | PDF positions, fonts and wording rules | no failures |
+| **resuma-parser** | 0.1.2 and 0.1.1 | PDF positions, fonts and wording rules | no failures |
 | **OpenResume** | source from npm `open-resume@0.1.0` | PDF positions and scoring rules (the parser of [OpenResume](https://github.com/xitanggg/open-resume)) | no failures; it is part of a web app, so its parser was run from its source |
 | **resume-parser-ats** | 1.2.3 | OpenResume's method on plain text | its old PDF reader failed at random on Node 22 on half of the made-up PDFs (the same file worked on another try); 1 failure in the dataset |
 | **pdf-resume-parser** | 1.0.5 | plain text and word lists | the same random failures on the made-up PDFs; its main file needs a workaround to load |
@@ -57,7 +59,7 @@ as found when any job the parser returned has it. A school or degree counts when
 
 ### Unseen templates (28)
 
-| Field | resuma 0.1.2 | resuma 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser |
+| Field | resuma-parser 0.1.2 | resuma-parser 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser |
 |---|---|---|---|---|---|---|
 | Name | 89.3% | 89.3% | 82.1% | 92.9% | 0.0% | 89.3% |
 | E-mail | 100.0% | 100.0% | 78.6% | 10.7% | 82.1% | 100.0% |
@@ -76,7 +78,7 @@ as found when any job the parser returned has it. A school or degree counts when
 
 ### Made-up résumés (60)
 
-| Field | resuma 0.1.2 | resuma 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
+| Field | resuma-parser 0.1.2 | resuma-parser 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
 |---|---|---|---|---|---|---|---|
 | Name | 100.0% | 100.0% | 83.3% | 50.0% | 0.0% | 83.3% | 0.0% |
 | E-mail | 100.0% | 100.0% | 100.0% | 0.0% | 30.0% | 100.0% | 0.0% |
@@ -93,7 +95,7 @@ as found when any job the parser returned has it. A school or degree counts when
 
 ### LaTeX templates (22, used to find the 0.1.2 fixes)
 
-| Field | resuma 0.1.2 | resuma 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
+| Field | resuma-parser 0.1.2 | resuma-parser 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
 |---|---|---|---|---|---|---|---|
 | Name | 53.8% | 38.5% | 30.8% | 15.4% | 0.0% | 23.1% | 0.0% |
 | E-mail | 100.0% | 100.0% | 36.4% | 9.1% | 63.6% | 100.0% | 0.0% |
@@ -112,7 +114,7 @@ no text-based parser can get those fields; they lower every column equally.
 
 ### Hand-labelled real résumés (9)
 
-| Field | resuma 0.1.2 | resuma 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
+| Field | resuma-parser 0.1.2 | resuma-parser 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
 |---|---|---|---|---|---|---|---|
 | Name | 100.0% | 100.0% | 100.0% | 100.0% | 0.0% | 22.2% | 0.0% |
 | Phone | 100.0% | 100.0% | 77.8% | 11.1% | 88.9% | 22.2% | 0.0% |
@@ -121,11 +123,11 @@ no text-based parser can get those fields; they lower every column equally.
 | School | 100.0% | 100.0% | 26.1% | 34.8% | 60.9% | 0.0% | 0.0% |
 | Files it failed on | 0/9 | 0/9 | 0/9 | 0/9 | 0/9 | 0/9 | 9/9 |
 
-resuma's rules were tuned on these nine, so its 100% is not a fair comparison.
+resuma-parser's rules were tuned on these nine, so its 100% is not a fair comparison.
 
 ### Public "Resume Dataset" (2,484)
 
-| Field | resuma 0.1.2 | resuma 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
+| Field | resuma-parser 0.1.2 | resuma-parser 0.1.1 | OpenResume | resume-parser-ats | pdf-resume-parser | simple-resume-parser | resume-parser |
 |---|---|---|---|---|---|---|---|
 | Number of jobs exactly right | 81.3% | 81.4% | 2.0% | 1.5% | 0.6% | 0.0% | 0.0% |
 | Job title, exactly | 55.5% | 55.1% | 12.7% | 4.4% | 0.2% | 0.0% | 0.0% |
@@ -140,7 +142,7 @@ resuma's rules were tuned on these nine, so its 100% is not a fair comparison.
 | Network connections tried | 0 | 0 | 0 | 0 | 0 | 18 | 0 |
 
 These PDFs print each job as one run of text ("Company Name City , State Title 01/2019 to 05/2020"), which every parser
-finds hard; resuma's rules were tuned on this set, so its lead here is not a fair comparison. The 0.1.2 fixes leave it
+finds hard; resuma-parser's rules were tuned on this set, so its lead here is not a fair comparison. The 0.1.2 fixes leave it
 about where 0.1.1 was: their gains are on designed and unseen layouts. `resume-parser` ran on an even spread of 100 only.
 The benchmark in [`bench/`](bench/README.md), which scores jobs matched by their start dates, gives the figures in the
 README.

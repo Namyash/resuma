@@ -1,6 +1,6 @@
 # Benchmark
 
-Measures how often resuma gets each field right on résumés **kept on your own machine**. Résumés are real people's
+Measures how often resuma-parser gets each field right on résumés **kept on your own machine**. Résumés are real people's
 documents: never add them, their text or the benchmark's detailed output to this repository. `bench/out/` (per-résumé
 misses) and `bench/local/` (your own scratch scripts) are git-ignored for that reason.
 
@@ -55,4 +55,4 @@ Write a labels file **outside the repository**, next to your résumés:
 ```
 
 Contact details are only marked present or absent, so the file never needs to hold them. Then run
-`npm run bench -- --labels /path/to/labels.json`. Write the labels from the résumé itself, not from resuma's output.
+`npm run bench -- --labels /path/to/labels.json`. Write the labels from the résumé itself, not from resuma-parser's output.

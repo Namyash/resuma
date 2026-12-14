@@ -1,9 +1,9 @@
 /**
- * resuma: a rule-based résumé / CV parser. Reads PDF, DOCX and plain-text résumés with their layout and returns typed,
+ * resuma-parser: a rule-based résumé / CV parser. Reads PDF, DOCX and plain-text résumés with their layout and returns typed,
  * structured data. No AI model, no network access.
  *
  * @example
- * import { parseResume } from "resuma";
+ * import { parseResume } from "resuma-parser";
  * const resume = await parseResume("cv.pdf");
  * console.log(resume.name, resume.experience[0]?.title, resume.totalExperienceYears);
  */

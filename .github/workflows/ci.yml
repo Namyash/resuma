@@ -34,7 +34,7 @@ jobs:
           npm pack --pack-destination "$RUNNER_TEMP"
           mkdir "$RUNNER_TEMP/consumer" && cd "$RUNNER_TEMP/consumer"
           npm init -y > /dev/null
-          npm install "$RUNNER_TEMP"/resuma-*.tgz
-          node --input-type=module -e "import { parseResumeText, matchResume } from 'resuma'; const r = parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service'); if (!matchResume(r, { skills: ['SQL'] }).score) process.exit(1);"
-          node -e "const { parseResumeText } = require('resuma'); if (!parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service').skills.length) process.exit(1);"
-          node --input-type=module -e "import { parseResume, parseResumeText } from 'resuma/browser'; if (typeof parseResume !== 'function' || !parseResumeText('Alex Kim\nSKILLS\nSQL, Excel').skills.length) process.exit(1);"
+          npm install "$RUNNER_TEMP"/resuma-parser-*.tgz
+          node --input-type=module -e "import { parseResumeText, matchResume } from 'resuma-parser'; const r = parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service'); if (!matchResume(r, { skills: ['SQL'] }).score) process.exit(1);"
+          node -e "const { parseResumeText } = require('resuma-parser'); if (!parseResumeText('Alex Kim\nSKILLS\nSQL, Excel, Customer service').skills.length) process.exit(1);"
+          node --input-type=module -e "import { parseResume, parseResumeText } from 'resuma-parser/browser'; if (typeof parseResume !== 'function' || !parseResumeText('Alex Kim\nSKILLS\nSQL, Excel').skills.length) process.exit(1);"

@@ -6,7 +6,7 @@ import { promisify } from "node:util";
 import { matchResume, parseJobDescription, parseResume, type MatchOptions, type MatchPart } from "../src/index.js";
 
 /**
- * The resuma playground: a page where contributors write a job description, drop in résumés and see the scores and the
+ * The resuma-parser playground: a page where contributors write a job description, drop in résumés and see the scores and the
  * parsed data, from the library's own source in this working copy. Started with `npm run playground`, which restarts
  * this server whenever a source file changes; the page notices the restart and runs the same résumés again, so a change
  * to the parser shows its effect straight away.
@@ -155,10 +155,10 @@ export function createPlaygroundServer(): http.Server {
   });
 }
 
-/** The port from `--port <n>` or RESUMA_PLAYGROUND_PORT, else the default. */
+/** The port from `--port <n>` or RESUMA_PARSER_PLAYGROUND_PORT, else the default. */
 function portOf(argv: readonly string[]): number {
   const index = argv.indexOf("--port");
-  const value = index >= 0 ? argv[index + 1] : process.env.RESUMA_PLAYGROUND_PORT;
+  const value = index >= 0 ? argv[index + 1] : process.env.RESUMA_PARSER_PLAYGROUND_PORT;
   const port = Number(value ?? DEFAULT_PORT);
   return Number.isInteger(port) && port > 0 && port < 65536 ? port : DEFAULT_PORT;
 }
@@ -167,6 +167,6 @@ function portOf(argv: readonly string[]): number {
 if (process.argv[1] && path.resolve(process.argv[1]) === path.resolve(import.meta.filename)) {
   const port = portOf(process.argv.slice(2));
   createPlaygroundServer().listen(port, "127.0.0.1", () => {
-    process.stdout.write(`resuma playground: http://localhost:${port}\nResumes stay on this machine. Edit src/ and the page runs them again.\n`);
+    process.stdout.write(`resuma-parser playground: http://localhost:${port}\nResumes stay on this machine. Edit src/ and the page runs them again.\n`);
   });
 }

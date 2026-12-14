@@ -3,6 +3,17 @@
 All notable changes to this project are written here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] - 2026-12-14
+
+### Changed
+
+- **Renamed to resuma-parser.** Install with `npm install resuma-parser` and import from `"resuma-parser"` (or
+  `"resuma-parser/browser"`); the command-line tool is `npx resuma-parser cv.pdf`. The code and its output are the
+  same as 0.2.0. Versions up to 0.2.0 were published as `resuma`, which is now deprecated and points here. The
+  repository moved to https://github.com/Namyash/resuma-parser and the demo page to
+  https://namyash.github.io/resuma-parser/.
+- The playground's port setting is now `RESUMA_PARSER_PLAYGROUND_PORT`.
+
 ## [0.2.0] - 2026-12-13
 
 ### Added

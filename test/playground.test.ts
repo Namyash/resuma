@@ -39,7 +39,7 @@ describe("playground server", () => {
   it("serves the page with a strict content policy", async () => {
     const page = await fetch(`${base}/`);
     expect(page.status).toBe(200);
-    expect(await page.text()).toContain("resuma playground");
+    expect(await page.text()).toContain("resuma-parser playground");
     expect(page.headers.get("content-security-policy")).toContain("script-src 'self'");
     for (const file of ["/app.js", "/style.css"]) expect((await fetch(`${base}${file}`)).status).toBe(200);
   });

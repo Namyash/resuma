@@ -1,6 +1,6 @@
 {
-  "name": "resuma",
-  "version": "0.2.0",
+  "name": "resuma-parser",
+  "version": "0.3.0",
   "description": "Rule-based résumé / CV parser for PDF and DOCX: reads text with its layout (columns, right-aligned dates, heading sizes) and returns typed JSON. No AI, no network.",
   "keywords": [
     "resume",
@@ -43,7 +43,7 @@
     "./package.json": "./package.json"
   },
   "bin": {
-    "resuma": "dist/cli.js"
+    "resuma-parser": "dist/cli.js"
   },
   "files": [
     "dist",
@@ -76,10 +76,10 @@
   "author": "Namya Shah",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Namyash/resuma.git"
+    "url": "git+https://github.com/Namyash/resuma-parser.git"
   },
   "bugs": {
-    "url": "https://github.com/Namyash/resuma/issues"
+    "url": "https://github.com/Namyash/resuma-parser/issues"
   },
-  "homepage": "https://github.com/Namyash/resuma#readme"
+  "homepage": "https://namyash.github.io/resuma-parser/"
 }

@@ -1,6 +1,6 @@
-# Contributing to resuma
+# Contributing to resuma-parser
 
-Thanks for helping résumés get read better. resuma is plain rules over the layout of a page, so most improvements are a
+Thanks for helping résumés get read better. resuma-parser is plain rules over the layout of a page, so most improvements are a
 rule that handles a layout it got wrong. This guide shows how to find such a case, fix it, see the effect live, and send it.
 
 ## The one rule about résumés
@@ -15,7 +15,7 @@ Node.js 22.13 or later.
 
 ```bash
 git clone <your fork>
-cd resuma
+cd resuma-parser
 npm install
 npm test           # every test, all on synthetic résumés built by the tests
 npm run typecheck
@@ -39,7 +39,7 @@ every value that changed is marked in yellow, with a list of the changes. Use **
 edits against one starting point instead of only the previous run.
 
 The playground listens on 127.0.0.1 only, keeps nothing on disk and sends nothing anywhere. Set another port with
-`RESUMA_PLAYGROUND_PORT=6000 npm run playground`.
+`RESUMA_PARSER_PLAYGROUND_PORT=6000 npm run playground`.
 
 ## Check that it helps everywhere, not just on one résumé
 

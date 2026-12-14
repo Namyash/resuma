@@ -7,7 +7,7 @@ import { afterAll, describe, expect, it } from "vitest";
 
 const run = promisify(execFile);
 const CLI = path.join(import.meta.dirname, "..", "src", "cli.ts");
-const folder = mkdtempSync(path.join(tmpdir(), "resuma-cli-"));
+const folder = mkdtempSync(path.join(tmpdir(), "resuma-parser-cli-"));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 /** Runs the command-line tool from source; resolves with its output and exit code even when the code is not 0. */
@@ -21,7 +21,7 @@ async function cli(...args: string[]): Promise<{ stdout: string; stderr: string;
   }
 }
 
-describe("resuma command", () => {
+describe("resuma-parser command", () => {
   it("prints the parsed résumé as JSON", async () => {
     const file = path.join(folder, "cv.txt");
     writeFileSync(file, "Dana Cruz\ndana@example.com\n\nEXPERIENCE\nBaker   2020 - 2024\n- Baked bread daily");
@@ -41,7 +41,7 @@ describe("resuma command", () => {
   });
 
   it("shows help, and refuses unknown options", async () => {
-    expect((await cli("--help")).stdout).toMatch(/Usage: resuma/);
+    expect((await cli("--help")).stdout).toMatch(/Usage: resuma-parser/);
     const unknown = await cli("x.pdf", "--colour");
     expect(unknown.code).toBe(1);
     expect(unknown.stderr).toMatch(/Unknown option: --colour/);

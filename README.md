@@ -1,13 +1,15 @@
-# resuma
+# resuma-parser
 
-[![npm version](https://img.shields.io/npm/v/resuma)](https://www.npmjs.com/package/resuma)
-[![CI](https://github.com/Namyash/resuma/actions/workflows/ci.yml/badge.svg)](https://github.com/Namyash/resuma/actions/workflows/ci.yml)
-[![licence: MIT](https://img.shields.io/npm/l/resuma)](https://github.com/Namyash/resuma/blob/main/LICENSE)
+[![npm version](https://img.shields.io/npm/v/resuma-parser)](https://www.npmjs.com/package/resuma-parser)
+[![CI](https://github.com/Namyash/resuma-parser/actions/workflows/ci.yml/badge.svg)](https://github.com/Namyash/resuma-parser/actions/workflows/ci.yml)
+[![licence: MIT](https://img.shields.io/npm/l/resuma-parser)](https://github.com/Namyash/resuma-parser/blob/main/LICENSE)
 
-![A résumé's name, job title, company, dates and skills, each highlighted and joined by a line to the same value in resuma's JSON output](https://raw.githubusercontent.com/Namyash/resuma/main/docs/brand/social-preview.png)
+![A résumé's name, job title, company, dates and skills, each highlighted and joined by a line to the same value in resuma-parser's JSON output](https://raw.githubusercontent.com/Namyash/resuma-parser/main/docs/brand/social-preview.png)
 
-**Try it in your browser: [namyash.github.io/resuma](https://namyash.github.io/resuma/).** Drop a résumé and see what
+**Try it in your browser: [namyash.github.io/resuma-parser](https://namyash.github.io/resuma-parser/).** Drop a résumé and see what
 is read from it. It runs inside the page; nothing is uploaded.
+
+> Formerly published as `resuma`. That package is deprecated: install `resuma-parser` instead; the API is the same.
 
 A résumé / CV parser for JavaScript and TypeScript. Give it a PDF, a Word file (.docx) or plain text, and it returns
 typed, structured data: name, contact details, links, summary, skills with their group labels, work experience with
@@ -28,7 +30,7 @@ dates and durations, total years of experience, education, projects, certificati
 ## Install
 
 ```bash
-npm install resuma
+npm install resuma-parser
 ```
 
 Node.js 22.13 or later. The only runtime dependency is [`pdfjs-dist`](https://www.npmjs.com/package/pdfjs-dist)
@@ -37,7 +39,7 @@ Node.js 22.13 or later. The only runtime dependency is [`pdfjs-dist`](https://ww
 ## Use
 
 ```ts
-import { parseResume } from "resuma";
+import { parseResume } from "resuma-parser";
 
 const resume = await parseResume("cv.pdf"); // a path, a Buffer, a Uint8Array or an ArrayBuffer
 console.log(resume.name, resume.emails[0]);
@@ -48,23 +50,23 @@ console.log("Years of experience:", resume.totalExperienceYears);
 CommonJS works too:
 
 ```js
-const { parseResume } = require("resuma");
+const { parseResume } = require("resuma-parser");
 ```
 
 Text you already have (from a form, an e-mail, another system) can be parsed without a file:
 
 ```ts
-import { parseResumeText } from "resuma";
+import { parseResumeText } from "resuma-parser";
 const resume = parseResumeText(text); // synchronous
 ```
 
 ### In a browser
 
 The same parser runs in web pages: files are read in the page and nothing is sent anywhere. Bundlers (Vite, webpack,
-esbuild…) pick the browser build automatically; it can also be imported as `resuma/browser`.
+esbuild…) pick the browser build automatically; it can also be imported as `resuma-parser/browser`.
 
 ```ts
-import { parseResume } from "resuma/browser";
+import { parseResume } from "resuma-parser/browser";
 
 input.addEventListener("change", async () => {
   const resume = await parseResume(input.files[0]); // a File or Blob, a Uint8Array or an ArrayBuffer
@@ -73,12 +75,12 @@ input.addEventListener("change", async () => {
 ```
 
 The PDF reader (pdfjs-dist) is loaded on the first PDF only and runs on the page's own thread, so there is no worker file
-to host. The [demo page](https://namyash.github.io/resuma/) is built this way from [`site/`](site/).
+to host. The [demo page](https://namyash.github.io/resuma-parser/) is built this way from [`site/`](site/).
 
 ### Match a résumé to a job
 
 ```ts
-import { matchResume, parseResume } from "resuma";
+import { matchResume, parseResume } from "resuma-parser";
 
 const resume = await parseResume("cv.pdf");
 const match = matchResume(resume, jobAdText); // the ad as posted, or { skills, requirements, minYears, minEducation }
@@ -128,11 +130,11 @@ Pass `now` when you need repeatable results (tests, stored scores): "Present" jo
 ### Command line
 
 ```bash
-npx resuma cv.pdf                 # the parsed résumé as JSON
-npx resuma cv.pdf --no-text       # without the full text
-npx resuma a.pdf b.docx --compact # several files: a JSON array, one line
-npx resuma cv.pdf --ascii         # every non-ASCII character escaped (é): safe on any console
-npx resuma *.pdf --job ad.txt     # each résumé gets a "match" block; best match first
+npx resuma-parser cv.pdf                 # the parsed résumé as JSON
+npx resuma-parser cv.pdf --no-text       # without the full text
+npx resuma-parser a.pdf b.docx --compact # several files: a JSON array, one line
+npx resuma-parser cv.pdf --ascii         # every non-ASCII character escaped (é): safe on any console
+npx resuma-parser *.pdf --job ad.txt     # each résumé gets a "match" block; best match first
 ```
 
 The exit code is 0 on success, 1 for wrong usage and 2 when a file could not be read at all. With the command-line
@@ -318,12 +320,12 @@ Read these numbers with care:
 
 ## Privacy
 
-resuma reads only what you give it and sends nothing anywhere. Résumés hold personal data: keep them, the parsed results
+resuma-parser reads only what you give it and sends nothing anywhere. Résumés hold personal data: keep them, the parsed results
 and any benchmark output out of source control.
 
 ## Contributing and the playground
 
-resuma is open to contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). To see what a change does, run the playground
+resuma-parser is open to contributions: see [CONTRIBUTING.md](CONTRIBUTING.md). To see what a change does, run the playground
 from a clone:
 
 ```bash

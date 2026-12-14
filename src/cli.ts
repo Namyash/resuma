@@ -2,16 +2,16 @@ import { matchResume, parseJobDescription } from "./match.js";
 import { parseResume } from "./parse-node.js";
 
 /**
- * The command-line tool: `resuma <file>` prints the parsed résumé as JSON.
+ * The command-line tool: `resuma-parser <file>` prints the parsed résumé as JSON.
  *
- *   resuma cv.pdf                  the whole result
- *   resuma cv.pdf --no-text        without the résumé's full text
- *   resuma cv.pdf --ascii          JSON with every non-ASCII character escaped (é), safe on any console
- *   resuma a.pdf b.docx            several files: one JSON array
- *   resuma a.pdf b.pdf --job ad.txt    each résumé scored against a job ad, best match first
+ *   resuma-parser cv.pdf                  the whole result
+ *   resuma-parser cv.pdf --no-text        without the résumé's full text
+ *   resuma-parser cv.pdf --ascii          JSON with every non-ASCII character escaped (é), safe on any console
+ *   resuma-parser a.pdf b.docx            several files: one JSON array
+ *   resuma-parser a.pdf b.pdf --job ad.txt    each résumé scored against a job ad, best match first
  */
 
-const USAGE = `Usage: resuma <file...> [--job <file>] [--no-text] [--ascii] [--compact]
+const USAGE = `Usage: resuma-parser <file...> [--job <file>] [--no-text] [--ascii] [--compact]
 
 Parses PDF, DOCX or plain-text résumés and prints the result as JSON.
 
@@ -61,7 +61,7 @@ async function main(argv: readonly string[]): Promise<number> {
   if (job) {
     const ad = await parseResume(job);
     if (!ad.text.trim()) {
-      process.stderr.write(`resuma: could not read the job ad ${job}: ${ad.diagnostics.warnings.join(" ") || "it has no text."}\n`);
+      process.stderr.write(`resuma-parser: could not read the job ad ${job}: ${ad.diagnostics.warnings.join(" ") || "it has no text."}\n`);
       return 1;
     }
     jobDescription = parseJobDescription(ad.text);
@@ -89,7 +89,7 @@ main(process.argv.slice(2)).then(
     process.exitCode = code;
   },
   (error: unknown) => {
-    process.stderr.write(`resuma: ${error instanceof Error ? error.message : String(error)}\n`);
+    process.stderr.write(`resuma-parser: ${error instanceof Error ? error.message : String(error)}\n`);
     process.exitCode = 1;
   },
 );

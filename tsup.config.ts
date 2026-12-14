@@ -24,7 +24,7 @@ export default defineConfig([
     platform: "browser",
   },
   {
-    // The command-line tool: ES module only, with the "#!" line so `npx resuma` can run it.
+    // The command-line tool: ES module only, with the "#!" line so `npx resuma-parser` can run it.
     entry: { cli: "src/cli.ts" },
     format: ["esm"],
     target: "node22",

@@ -7,7 +7,7 @@ import { makeDocx, tableRow } from "./helpers/docx.js";
 import { NOW } from "./helpers/lines.js";
 import { column, makePdf, PAGE_WIDTH } from "./helpers/pdf.js";
 
-const folder = mkdtempSync(path.join(tmpdir(), "resuma-test-"));
+const folder = mkdtempSync(path.join(tmpdir(), "resuma-parser-test-"));
 afterAll(() => rmSync(folder, { recursive: true, force: true }));
 
 /** A one-column résumé of a fictional chef: large name, bold capital headings, dates against the right margin. */

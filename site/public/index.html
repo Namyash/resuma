@@ -6,20 +6,20 @@
 <!-- The page may load only its own files and may connect nowhere: a résumé dropped here cannot be sent anywhere. -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
 <meta name="referrer" content="no-referrer">
-<title>resuma: see what a hiring system reads from your résumé</title>
+<title>resuma-parser: see what a hiring system reads from your résumé</title>
 <meta name="description" content="Drop your résumé and see the name, contact details, jobs, education and skills a computer can read from it. It is read in this page: nothing is uploaded.">
 <meta property="og:title" content="See what a hiring system reads from your résumé">
 <meta property="og:description" content="Drop a PDF or Word résumé and see what can be read from it. Read in your browser, never uploaded.">
-<meta property="og:image" content="https://raw.githubusercontent.com/Namyash/resuma/main/docs/brand/social-preview.png">
+<meta property="og:image" content="https://raw.githubusercontent.com/Namyash/resuma-parser/main/docs/brand/social-preview.png">
 <link rel="stylesheet" href="style.css">
 <link rel="icon" href="data:,">
 </head>
 <body>
 <header class="top"><div class="top-inner">
-  <a class="wordmark" href="./">resuma</a>
+  <a class="wordmark" href="./">resuma-parser</a>
   <nav>
-    <a href="https://github.com/Namyash/resuma">Source on GitHub</a>
-    <a href="https://www.npmjs.com/package/resuma">npm</a>
+    <a href="https://github.com/Namyash/resuma-parser">Source on GitHub</a>
+    <a href="https://www.npmjs.com/package/resuma-parser">npm</a>
   </nav>
 </div></header>
 
@@ -65,8 +65,8 @@
 
       <details class="panel dev">
         <summary>For developers</summary>
-        <p class="note">This page runs the <a href="https://www.npmjs.com/package/resuma">resuma</a> library, MIT-licensed, no AI and no network.</p>
-        <pre class="code">npm install resuma</pre>
+        <p class="note">This page runs the <a href="https://www.npmjs.com/package/resuma-parser">resuma-parser</a> library, MIT-licensed, no AI and no network.</p>
+        <pre class="code">npm install resuma-parser</pre>
         <pre class="json" id="json"></pre>
       </details>
 
@@ -76,9 +76,9 @@
 </main>
 
 <footer class="foot">
-  <p>resuma reads layout and wording with fixed rules, so it can miss things a person would see.
-    <a href="https://github.com/Namyash/resuma/blob/main/ACCURACY.md">How accurate it is</a>.
-    Found a mistake? <a href="https://github.com/Namyash/resuma/issues/new?template=parsing-mistake.md">Report it</a> (please describe it rather than attach a real résumé).</p>
+  <p>resuma-parser reads layout and wording with fixed rules, so it can miss things a person would see.
+    <a href="https://github.com/Namyash/resuma-parser/blob/main/ACCURACY.md">How accurate it is</a>.
+    Found a mistake? <a href="https://github.com/Namyash/resuma-parser/issues/new?template=parsing-mistake.md">Report it</a> (please describe it rather than attach a real résumé).</p>
 </footer>
 
 <script type="module" src="app.js"></script>
